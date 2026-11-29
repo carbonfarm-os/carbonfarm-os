@@ -14,10 +14,11 @@ import logging
 import threading
 import time
 
+from prefect import serve
 from prefect.client.orchestration import get_client
 from prefect.deployments import run_deployment
 
-from mrv import ban, luu_tru, tin_chi
+from mrv import ban, campus_flow, luu_tru, tin_chi
 from mrv.flow import ghi_so_cai_mrv, mrv_lo_dat
 
 log = logging.getLogger("mrv.cau_noi")
@@ -79,10 +80,17 @@ def vong_lap() -> None:
             vong_tin_chi()
         except Exception:  # lỗi tạm (mạng, CSDL khởi động lại) không được làm chết cầu nối
             log.exception("cầu nối: lỗi, thử lại")
+        try:
+            campus_flow.vong_campus()
+        except Exception:  # lỗi miền campus không được ảnh hưởng miền carbon (Farm)
+            log.exception("cầu nối campus: lỗi, thử lại")
         time.sleep(3)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     threading.Thread(target=vong_lap, daemon=True, name="cau-noi").start()
-    mrv_lo_dat.serve(name="carbon")
+    serve(
+        mrv_lo_dat.to_deployment(name="carbon"),
+        campus_flow.campus_hoat_dong.to_deployment(name="campus"),
+    )
