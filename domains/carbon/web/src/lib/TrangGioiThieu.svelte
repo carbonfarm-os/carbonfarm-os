@@ -138,6 +138,7 @@
 			<a href="#phuong-phap">Phương pháp IPCC</a>
 			<a href="#ban-do">Ảnh vệ tinh</a>
 			<a href={hrefKiemChung}>Kiểm chứng sổ cái</a>
+			<a href="/campus">Green Campus</a>
 		</nav>
 		<div class="hanh-dong-dau">
 			<button class="nut nho" onclick={() => batDauDangNhap()}>Đăng nhập</button>
@@ -515,6 +516,23 @@
 						{trangThai === 'xong' ? 'Sổ cái chưa cấp tín chỉ nào.' : thongBaoTrong}
 					</p>
 				{/if}
+			</div>
+		</section>
+
+		<section class="khoi-campus" aria-labelledby="td-campus">
+			<div class="campus-trai">
+				<span class="nhan">Một lõi mở · Nhiều cộng đồng xanh</span>
+				<h2 id="td-campus">Mở rộng sang Green Campus trên cùng lõi DX-OS</h2>
+				<p>
+					Ngoài miền Farm MRV cho hợp tác xã, cùng một hạ tầng Keycloak, APISIX, PostGraphile, PostgreSQL RLS và Prefect
+					phục vụ độc lập miền <strong>Green Campus</strong> — ghi nhận hành trình xanh, phê duyệt hai người và hộ chiếu xanh
+					của đơn vị (tách biệt dữ liệu, không trộn vào tín chỉ Farm).
+				</p>
+			</div>
+			<div class="campus-nut">
+				<a class="nut" href="/campus">Dùng thử Green Campus →</a>
+				<a class="nut nhat" href="https://github.com/carbonfarm-os/carbonfarm-os/issues" target="_blank" rel="noreferrer">Góp ý</a>
+				<a class="nut nhat" href="https://github.com/carbonfarm-os/carbonfarm-os" target="_blank" rel="noreferrer">Đóng góp mã nguồn</a>
 			</div>
 		</section>
 	</main>
@@ -1238,5 +1256,35 @@
 			border-left: 0;
 			border-top: 1px solid var(--ke);
 		}
+	}
+	.khoi-campus {
+		margin-top: 36px;
+		padding: 24px 28px;
+		border: 1px solid var(--teal-vien);
+		border-radius: 16px;
+		background: var(--teal-nhat);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 20px;
+	}
+	.campus-trai {
+		flex: 1 1 460px;
+	}
+	.campus-trai h2 {
+		margin: 6px 0 8px;
+		font: 700 1.4rem var(--serif);
+		color: var(--muc);
+	}
+	.campus-trai p {
+		margin: 0;
+		color: var(--mo);
+		line-height: 1.55;
+	}
+	.campus-nut {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 </style>

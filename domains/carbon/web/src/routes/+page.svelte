@@ -351,6 +351,7 @@
 			</label>
 
 			<div class="tai-khoan">
+				<a class="lien-ket-kiem" href="/campus">Green Campus</a>
 				<a class="lien-ket-kiem" href="/kiem-chung">Kiểm chứng</a>
 				<div class="ho-so" title="{nd.ten} ({laCanBo ? 'Cán bộ HTX' : 'Xã viên'})">
 					<div class="nguoi-khung">
