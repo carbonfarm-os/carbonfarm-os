@@ -1,0 +1,4 @@
+# SPDX-FileCopyrightText: 2026 CarbonFarm OS contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Mật khẩu cho vai đăng nhập của luồng workflow miền campus (do OpenBao sinh)
+db-campus-workflow
