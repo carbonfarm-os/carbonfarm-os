@@ -327,7 +327,9 @@ Trang tài liệu (có tìm kiếm): https://carbonfarm-os.github.io/carbonfarm-
 | [`methodology/`](methodology/) | Phương pháp ước lượng carbon có phiên bản |
 | [`connectors/README.md`](connectors/README.md) | Connector mô phỏng và hợp đồng OpenAPI (API) |
 | [`platform/README.md`](platform/README.md) | Tầng 1: các dịch vụ nền tảng |
-| [`domains/carbon/README.md`](domains/carbon/README.md) | Tầng 2: miền carbon |
+| [`domains/carbon/README.md`](domains/carbon/README.md) | Tầng 2: miền carbon (Farm MRV) |
+| [`domains/campus/README.md`](domains/campus/README.md) | Tầng 2: miền mở rộng Green Campus (tách biệt dữ liệu Farm) |
+| [`docs/campus.md`](docs/campus.md) | Hướng dẫn dùng thử Green Campus (`/campus`), công thức fixture, cắm–rút |
 | [`domains/carbon/di-dong/README.md`](domains/carbon/di-dong/README.md) | App di động: chạy, kiểm thử, build |
 | [`docs/thu-nghiem.md`](docs/thu-nghiem.md) | Hướng dẫn dùng thử theo sáu nhiệm vụ |
 | [`docs/trien-khai.md`](docs/trien-khai.md) | Triển khai demo công khai |

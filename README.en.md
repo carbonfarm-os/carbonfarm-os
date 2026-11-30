@@ -329,7 +329,9 @@ Documentation site (searchable, Vietnamese): https://carbonfarm-os.github.io/car
 | [`methodology/`](methodology/) | Versioned carbon estimation method |
 | [`connectors/README.md`](connectors/README.md) | Mock connectors and OpenAPI contracts (API) |
 | [`platform/README.md`](platform/README.md) | Tier 1: platform services |
-| [`domains/carbon/README.md`](domains/carbon/README.md) | Tier 2: carbon domain |
+| [`domains/carbon/README.md`](domains/carbon/README.md) | Tier 2: carbon domain (Farm MRV) |
+| [`domains/campus/README.md`](domains/campus/README.md) | Tier 2: Green Campus extension domain (isolated from Farm data) |
+| [`docs/campus.md`](docs/campus.md) | Green Campus guide (`/campus`), fixture formula, plug-in instructions |
 | [`domains/carbon/di-dong/README.md`](domains/carbon/di-dong/README.md) | Mobile app: run, test, build |
 | [`docs/thu-nghiem.md`](docs/thu-nghiem.md) | Six-task trial guide |
 | [`docs/trien-khai.md`](docs/trien-khai.md) | Public demo deployment |

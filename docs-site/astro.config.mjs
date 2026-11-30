@@ -27,6 +27,7 @@ export default defineConfig({
 				{ label: 'Triển khai demo', link: '/trien-khai/' },
 				{ label: 'Kiến trúc', link: '/kien-truc/' },
 				{ label: 'Viết miền mới (cắm–rút)', link: '/viet-mien/' },
+				{ label: 'Miền Green Campus', link: '/campus/' },
 				{ label: 'Phương pháp MRV', items: [{ autogenerate: { directory: 'phuong-phap' } }] },
 				{ label: 'Quyết định kiến trúc (ADR)', items: [{ autogenerate: { directory: 'adr' } }] },
 				{ label: 'Lộ trình', link: '/lo-trinh/' }

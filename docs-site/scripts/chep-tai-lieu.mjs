@@ -21,6 +21,7 @@ const TRANG = new Map([
 	['docs/trien-khai.md', 'trien-khai'],
 	['docs/architecture.md', 'kien-truc'],
 	['docs/viet-mien.md', 'viet-mien'],
+	['docs/campus.md', 'campus'],
 	['docs/roadmap.md', 'lo-trinh'],
 	['methodology/README.md', 'phuong-phap'],
 	['methodology/v0.1-rung-ngap-man-ipcc-tier1.md', 'phuong-phap/v0-1-rung-ngap-man-ipcc-tier1'],
