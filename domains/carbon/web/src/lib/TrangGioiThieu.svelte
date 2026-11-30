@@ -184,7 +184,7 @@
 								<div class="the-vai-nd">
 									<strong class="vai-ten">{v.nhan}</strong>
 									<span class="vai-chuc-vu">{v.viec}</span>
-									<span class="vai-vao">Đăng nhập <code>{v.ten}</code> →</span>
+									<span class="vai-vao"><code>{v.ten}</code>&nbsp;→</span>
 								</div>
 							</button>
 						{/each}
