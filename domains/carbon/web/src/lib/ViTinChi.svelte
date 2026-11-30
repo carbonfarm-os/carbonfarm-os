@@ -122,7 +122,10 @@
 <section class="vi" aria-labelledby="vi-td">
 	<div class="dau-muc">
 		<h2 id="vi-td">Ví tín chỉ</h2>
-		<span class="nhan tot">1 tín chỉ = 1 t CO₂e</span>
+		<div class="nhom-nhan">
+			<span class="nhan tot">1 tín chỉ = 1 t CO₂e</span>
+			<span class="nhan mo-phong">Simulation</span>
+		</div>
 	</div>
 
 	{#if vi.length}
@@ -198,6 +201,12 @@
 						<span class="chip-duyet">Cán bộ khác tạo — bạn có thể duyệt</span>
 					{/if}
 				</p>
+				<div class="buoc-duyet-2" aria-label="Tiến trình duyệt hai người">
+					<span class="xong">1. Cán bộ tạo lệnh ✓</span>
+					<span class:xong={l.trangThai === 'hoan_tat'} class:cho={l.trangThai === 'cho_duyet'} class:xau={l.trangThai === 'tu_choi' || l.trangThai === 'loi'}>
+						2. Cán bộ thứ hai {l.trangThai === 'hoan_tat' ? 'đã duyệt ✓' : l.trangThai === 'tu_choi' ? 'từ chối' : 'chờ duyệt'}
+					</span>
+				</div>
 				{#if l.lyDoLoi}<p class="loi">{l.lyDoLoi}</p>{/if}
 				{#if l.ghiChuDuyet}<p class="phu">Ghi chú duyệt: {l.ghiChuDuyet}</p>{/if}
 				{#if l.doltCommit}
@@ -402,5 +411,46 @@
 		color: var(--xau);
 		font: 600 0.875rem var(--sans);
 		cursor: pointer;
+	}
+	.nhom-nhan {
+		display: inline-flex;
+		gap: 6px;
+		align-items: center;
+	}
+	.nhan.mo-phong {
+		background: var(--amber-nhat);
+		color: var(--amber-chu);
+		border: 1px solid var(--amber-vien);
+	}
+	.buoc-duyet-2 {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 6px;
+		margin-top: 2px;
+	}
+	.buoc-duyet-2 span {
+		padding: 4px 8px;
+		border-radius: 8px;
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-align: center;
+		background: var(--nen-mem);
+		color: var(--mo);
+		border: 1px solid var(--ke-mem);
+	}
+	.buoc-duyet-2 span.xong {
+		background: var(--teal-nhat);
+		color: var(--teal-dam);
+		border-color: var(--teal-vien);
+	}
+	.buoc-duyet-2 span.cho {
+		background: var(--amber-nhat);
+		color: var(--amber-chu);
+		border-color: var(--amber-vien);
+	}
+	.buoc-duyet-2 span.xau {
+		background: var(--xau-nen);
+		color: var(--xau);
+		border-color: var(--xau-vien);
 	}
 </style>
