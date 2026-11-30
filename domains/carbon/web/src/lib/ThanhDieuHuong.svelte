@@ -47,7 +47,7 @@
 				<path d="M10 2.5 16 5v4.8c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V5l6-2.5Z" stroke-linejoin="round" />
 				<path d="m7.3 10.2 1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round" />
 			</svg>
-			<span>Kiểm chứng sổ cái</span>
+			<span>Kiểm chứng<span class="an-nho"> sổ cái</span></span>
 		</a>
 	</nav>
 
@@ -205,6 +205,17 @@
 			justify-content: center;
 			padding: 7px 8px;
 			font-size: 0.8rem;
+			white-space: nowrap;
+		}
+	}
+	@media (max-width: 460px) {
+		.bo-chuyen-mien a {
+			padding: 7px 6px;
+			font-size: 0.75rem;
+			gap: 4px;
+		}
+		.bo-chuyen-mien .an-nho {
+			display: none;
 		}
 	}
 </style>

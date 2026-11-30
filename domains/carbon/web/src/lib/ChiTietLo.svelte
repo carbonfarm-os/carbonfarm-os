@@ -177,6 +177,7 @@
 	onDestroy(() => clearTimeout(hen));
 
 	const so = (v: string | null, n = 2) => (v === null ? '–' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: n }));
+	const ngayNguoc = $derived(Boolean(kyTu && kyDen && kyDen < kyTu));
 </script>
 
 <div class="chi-tiet">
@@ -211,9 +212,12 @@
 			</div>
 			<form class="yeu-cau" onsubmit={yeuCau}>
 				<label class="o-nhap">Đo từ ngày <input type="date" bind:value={kyTu} required /></label>
-				<label class="o-nhap">Đến ngày <input type="date" bind:value={kyDen} required /></label>
-				<button class="nut nhat nho" type="submit" disabled={dangGui}>Yêu cầu đo</button>
+				<label class="o-nhap">Đến ngày <input type="date" bind:value={kyDen} min={kyTu} required /></label>
+				<button class="nut nhat nho" type="submit" disabled={dangGui || ngayNguoc}>Yêu cầu đo</button>
 			</form>
+			{#if ngayNguoc}
+				<p class="loi-ngay" role="alert">Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.</p>
+			{/if}
 		</div>
 	{/if}
 
@@ -226,7 +230,10 @@
 	</div>
 
 	{#if dangTai}
-		<p class="phu">Đang tải kết quả đo…</p>
+		<div class="xuong-mrv" role="status" aria-label="Đang tải kết quả đo">
+			<div class="xuong-the"></div>
+			<div class="xuong-the"></div>
+		</div>
 	{:else if !ketQua.length}
 		<p class="phu">Chưa có kết quả đo cho lô này.{#if laCanBo}{' '}Chọn kỳ rồi bấm Yêu cầu đo.{/if}</p>
 	{/if}
@@ -397,6 +404,28 @@
 		flex-direction: column;
 		gap: 11px;
 		font-family: var(--sans);
+	}
+	.loi-ngay {
+		margin: 8px 0 0;
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--xau);
+	}
+	.xuong-mrv {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.xuong-the {
+		height: 108px;
+		border-radius: 14px;
+		background: linear-gradient(90deg, #e8efec 25%, #f3f7f5 50%, #e8efec 75%);
+		background-size: 200% 100%;
+		animation: lap-lanh-mrv 1.4s ease-in-out infinite;
+	}
+	@keyframes lap-lanh-mrv {
+		0% { background-position: 200% 0; }
+		100% { background-position: -200% 0; }
 	}
 	.vet {
 		display: flex;

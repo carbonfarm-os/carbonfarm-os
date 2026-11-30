@@ -113,7 +113,8 @@ export function nguoiDung(token: Token): { ten: string; vai: string[] } {
 export function dangXuat(): void {
 	const token = tokenHienTai();
 	sessionStorage.removeItem(KHOA.token);
-	const q = new URLSearchParams({ client_id: CLIENT_ID, post_logout_redirect_uri: `${location.origin}/` });
+	const dichThoat = location.pathname.startsWith('/campus') ? '/campus' : '/';
+	const q = new URLSearchParams({ client_id: CLIENT_ID, post_logout_redirect_uri: `${location.origin}${dichThoat}` });
 	if (token?.id_token) q.set('id_token_hint', token.id_token);
 	location.assign(`${REALM}/logout?${q}`);
 }

@@ -163,6 +163,16 @@
 	let dangDuyetId = $state<string | null>(null);
 	let loiDuyet = $state('');
 	let thanhCongDuyet = $state('');
+	let toast = $state<{ loai: 'ok' | 'loi'; noiDung: string } | null>(null);
+	let henToast: ReturnType<typeof setTimeout> | undefined;
+
+	function hienToast(noiDung: string, loai: 'ok' | 'loi' = 'ok') {
+		clearTimeout(henToast);
+		toast = { loai, noiDung };
+		henToast = setTimeout(() => {
+			toast = null;
+		}, 4000);
+	}
 
 	function taoKhoa() {
 		return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -219,6 +229,11 @@
 		return `${dau}${num.toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n })}`;
 	}
 
+	function dinhDangKm(v: number | string | null | undefined) {
+		const num = Number(v);
+		return Number.isFinite(num) ? num.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : '–';
+	}
+
 	function nhanTrangThai(t: HoatDong['trangThai']) {
 		if (t === 'da_duyet') return 'Đã duyệt';
 		if (t === 'tu_choi') return 'Từ chối';
@@ -253,6 +268,7 @@
 		a.download = `ho-chieu-xanh-${vaiTro?.ma_don_vi?.toLowerCase() ?? 'campus'}-${homNay}.csv`;
 		a.click();
 		URL.revokeObjectURL(url);
+		hienToast(`Đã xuất CSV hộ chiếu (${dsCuaToi.length} bản ghi).`);
 	}
 
 	async function taiDuLieu() {
@@ -310,6 +326,7 @@
 				khoa: khoaGui
 			});
 			thanhCongGui = `Đã gửi hoạt động (${res.campusGuiHoatDong.result.slice(0, 8)}…) ở trạng thái Chờ duyệt.`;
+			hienToast(thanhCongGui);
 			khoaGui = taoKhoa();
 			await taiDuLieu();
 		} catch (err) {
@@ -337,6 +354,7 @@
 				khoa: taoKhoa()
 			});
 			thanhCongDuyet = chapNhan ? 'Đã duyệt hoạt động và cộng +10 điểm xanh.' : 'Đã từ chối hoạt động kèm lý do.';
+			hienToast(thanhCongDuyet);
 			await taiDuLieu();
 		} catch (err) {
 			loiDuyet = err instanceof LoiNghiepVu ? `${err.message} (${err.ma})` : err instanceof Error ? err.message : 'Không xử lý được.';
@@ -384,7 +402,7 @@
 			<aside class="the-ho-chieu" aria-label="Thẻ Hộ chiếu Xanh">
 				<div class="hc-dau">
 					<div>
-						<span class="hc-eyebrow">GREEN CAMPUS PASSPORT</span>
+						<span class="hc-eyebrow">{vaiTro ? `HỘ CHIẾU XANH · ${vaiTro.ho_ten.toLocaleUpperCase('vi')}` : 'GREEN CAMPUS PASSPORT'}</span>
 						<strong>{vaiTro ? vaiTro.ten_don_vi : 'Mô hình Hộ chiếu Xanh · ĐH Duy Tân'}</strong>
 					</div>
 					<span class="hc-badge">{vaiTro ? vaiTro.ma_don_vi : 'SCHEMA: CAMPUS'}</span>
@@ -456,7 +474,14 @@
 				</div>
 			</section>
 		{:else if dangTai && !vaiTro}
-			<p class="thong-bao" role="status">Đang tải dữ liệu Green Campus từ GraphQL…</p>
+			<div class="khung-cho" role="status" aria-label="Đang tải dữ liệu Green Campus">
+				<div class="xuong-dong dai"></div>
+				<div class="luoi-xuong">
+					<div class="the-xuong"></div>
+					<div class="the-xuong"></div>
+					<div class="the-xuong"></div>
+				</div>
+			</div>
 		{:else if loiTai}
 			<div class="canh-bao-loi" role="alert">
 				<strong>Không tải được dữ liệu:</strong> {loiTai}
@@ -521,7 +546,7 @@
 											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 										<strong>{h.ten}</strong>
-										<small>{Number(h.heSoKgCo2EKm).toFixed(2)} kg/km</small>
+										<small>{Number(h.heSoKgCo2EKm).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg/km</small>
 									</button>
 								{/each}
 							</div>
@@ -529,7 +554,7 @@
 
 						<div class="nhom-chon">
 							<span class="nhan-nhom">Phương tiện thay thế (baseline so sánh)</span>
-							<div class="luoi-phuong-tien">
+							<div class="luoi-phuong-tien sau-muc">
 								<button
 									type="button"
 									class="the-pt"
@@ -554,7 +579,7 @@
 											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 										<strong>{h.ten}</strong>
-										<small>{Number(h.heSoKgCo2EKm).toFixed(2)} kg/km</small>
+										<small>{Number(h.heSoKgCo2EKm).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg/km</small>
 									</button>
 								{/each}
 							</div>
@@ -698,7 +723,7 @@
 												{:else}
 													<small>không có baseline</small>
 												{/if}
-												· <b>{Number(h.quangDuongKm).toFixed(1)} km</b>
+												· <b>{dinhDangKm(h.quangDuongKm)}&nbsp;km</b>
 											</td>
 											<td>
 												{#if h.avoidedKg === null}
@@ -745,7 +770,7 @@
 											<strong>{h.nguoiGuiTen}</strong> · <span>{h.ngayThucHien}</span>
 											<p>
 												{hsMap[h.phuongTienThucTe]?.ten ?? h.phuongTienThucTe}
-												({Number(h.quangDuongKm).toFixed(1)} km)
+												({dinhDangKm(h.quangDuongKm)}&nbsp;km)
 												{#if h.phuongTienThayThe}
 													thay cho {hsMap[h.phuongTienThayThe]?.ten ?? h.phuongTienThayThe}
 													→ <b class:so-am={Number(h.avoidedKg) < 0}>{dinhDangSo(h.avoidedKg, 2)} kgCO₂e</b>
@@ -781,6 +806,14 @@
 			{/if}
 		{/if}
 	</main>
+
+	{#if toast}
+		<div class="toast-noi" class:loi={toast.loai === 'loi'} role="status" aria-live="polite">
+			<span class="toast-cham" aria-hidden="true"></span>
+			<span>{toast.noiDung}</span>
+			<button type="button" class="toast-dong" aria-label="Đóng thông báo" onclick={() => (toast = null)}>×</button>
+		</div>
+	{/if}
 </div>
 
 <style>
@@ -952,6 +985,42 @@
 	.nhom-chon { display: flex; flex-direction: column; gap: 8px; }
 	.nhan-nhom { font-size: 0.88rem; font-weight: 600; color: var(--than); }
 	.luoi-phuong-tien { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+	.luoi-phuong-tien.sau-muc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	@media (max-width: 560px) { .luoi-phuong-tien.sau-muc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	.khung-cho { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+	.luoi-xuong { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+	@media (max-width: 720px) { .luoi-xuong { grid-template-columns: 1fr; } }
+	.xuong-dong, .the-xuong {
+		border-radius: 14px;
+		background: linear-gradient(90deg, #e8efec 25%, #f3f7f5 50%, #e8efec 75%);
+		background-size: 200% 100%;
+		animation: lap-lanh 1.4s ease-in-out infinite;
+	}
+	.xuong-dong.dai { height: 42px; width: 100%; }
+	.the-xuong { height: 112px; }
+	@keyframes lap-lanh { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+	.toast-noi {
+		position: fixed;
+		right: 20px;
+		bottom: 20px;
+		z-index: 60;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		max-width: min(420px, calc(100vw - 32px));
+		padding: 12px 16px;
+		border-radius: 14px;
+		background: #0a3c32;
+		color: #ecfdf5;
+		font-size: 0.88rem;
+		font-weight: 500;
+		box-shadow: 0 14px 32px rgb(6 40 34 / 0.28);
+	}
+	.toast-noi.loi { background: #7f1d1d; color: #fef2f2; }
+	.toast-cham { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+	.toast-noi.loi .toast-cham { background: #fca5a5; }
+	.toast-dong { border: 0; background: transparent; color: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: 0.8; padding: 0 2px; }
+	.toast-dong:hover { opacity: 1; }
 	.the-pt {
 		padding: 10px 8px;
 		border-radius: 12px;
