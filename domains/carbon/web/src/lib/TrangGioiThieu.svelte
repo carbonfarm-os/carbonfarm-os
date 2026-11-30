@@ -11,6 +11,7 @@
 	import { LngLatBounds, Map as BanDo, ScaleControl } from 'maplibre-gl';
 	import { batDauDangNhap } from './dang-nhap.ts';
 	import { kieuBanDo, NEN, themLopLo } from './ban-do.ts';
+	import ThanhDieuHuong from './ThanhDieuHuong.svelte';
 
 	type Polygon = { type: 'Polygon'; coordinates: [number, number][][] };
 	type TongQuan = {
@@ -128,22 +129,7 @@
 </script>
 
 <div class="trang">
-	<header class="dau">
-		<a class="ten" href="/">
-			<img class="logo-anh" src="/nen/logo-transparent.png" alt="Logo CarbonFarm OS" width="36" height="36" />
-			<span>CarbonFarm OS</span>
-		</a>
-		<nav aria-label="Mục trong trang">
-			<a href="#cach-lam">Quy trình 4 bước</a>
-			<a href="#phuong-phap">Phương pháp IPCC</a>
-			<a href="#ban-do">Ảnh vệ tinh</a>
-			<a href={hrefKiemChung}>Kiểm chứng sổ cái</a>
-			<a href="/campus">Green Campus</a>
-		</nav>
-		<div class="hanh-dong-dau">
-			<button class="nut nho" onclick={() => batDauDangNhap()}>Đăng nhập</button>
-		</div>
-	</header>
+	<ThanhDieuHuong trang="farm" {hrefKiemChung} />
 
 	<main>
 		<section class="mo" aria-labelledby="tieu-de">
@@ -520,14 +506,24 @@
 		</section>
 
 		<section class="khoi-campus" aria-labelledby="td-campus">
-			<div class="campus-trai">
-				<span class="nhan">Một lõi mở · Nhiều cộng đồng xanh</span>
-				<h2 id="td-campus">Mở rộng sang Green Campus trên cùng lõi DX-OS</h2>
+			<div class="campus-dau">
+				<span class="nhan tot">Một lõi mở · Nhiều cộng đồng xanh</span>
+				<h2 id="td-campus">Một hạ tầng DX-OS, hai miền nghiệp vụ độc lập</h2>
 				<p>
-					Ngoài miền Farm MRV cho hợp tác xã, cùng một hạ tầng Keycloak, APISIX, PostGraphile, PostgreSQL RLS và Prefect
-					phục vụ độc lập miền <strong>Green Campus</strong> — ghi nhận hành trình xanh, phê duyệt hai người và hộ chiếu xanh
-					của đơn vị (tách biệt dữ liệu, không trộn vào tín chỉ Farm).
+					Tái sử dụng nguyên vẹn Tầng 1 (Keycloak SSO, APISIX, PostGraphile, PostgreSQL FORCE RLS, Prefect) mà không sửa mã lõi và không trộn lẫn dữ liệu carbon.
 				</p>
+			</div>
+			<div class="so-sanh-mien">
+				<div class="the-mien">
+					<span class="nhan-mien-nho">Miền nền tảng · Schema <code>carbon</code></span>
+					<h3>Farm MRV (Hợp tác xã)</h3>
+					<p>Vẽ lô đất PostGIS, đo tán rừng Sentinel-2 10 m, tính hấp thụ IPCC Tier 1, sổ cái Dolt và cổng kiểm chứng công khai.</p>
+				</div>
+				<div class="the-mien noi-bat">
+					<span class="nhan-mien-nho">Miền mở rộng · Schema <code>campus</code></span>
+					<h3>Green Campus (Trường học)</h3>
+					<p>Ghi nhận hành trình xanh, phê duyệt chéo 2 người, Hộ chiếu xanh (+10 điểm độc lập kgCO₂e) và đối chứng cô lập tenant A/B.</p>
+				</div>
 			</div>
 			<div class="campus-nut">
 				<a class="nut" href="/campus">Dùng thử Green Campus →</a>
@@ -556,58 +552,6 @@
 		margin: 0 auto;
 		padding: 0 var(--le) 72px;
 		overflow-x: clip;
-	}
-
-	/* Thanh điều hướng đầu trang */
-	.dau {
-		position: sticky;
-		top: 0;
-		z-index: 20;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
-		min-height: 72px;
-		padding: 12px 0;
-		border-bottom: 1px solid var(--ke);
-		background: rgb(246 248 245 / 0.9);
-		backdrop-filter: blur(12px);
-	}
-	.ten {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		color: var(--muc);
-		font: 700 1.25rem var(--serif);
-		letter-spacing: -0.02em;
-		text-decoration: none;
-	}
-	.logo-anh {
-		display: block;
-		width: 36px;
-		height: 36px;
-		object-fit: contain;
-		filter: drop-shadow(0 2px 6px rgb(11 93 76 / 0.18));
-	}
-	.dau nav {
-		display: flex;
-		gap: 24px;
-		margin-left: auto;
-	}
-	.dau nav a {
-		color: var(--mo);
-		font-size: 0.9375rem;
-		font-weight: 500;
-		text-decoration: none;
-		transition: color 0.15s var(--de);
-	}
-	.dau nav a:hover {
-		color: var(--teal);
-	}
-	.hanh-dong-dau {
-		display: flex;
-		align-items: center;
-		gap: 10px;
 	}
 
 	/* Phần mở đầu (Hero) */
@@ -1236,9 +1180,6 @@
 		.buoc {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
-		.dau nav {
-			display: none;
-		}
 	}
 	@media (max-width: 640px) {
 		.ds-vai,
@@ -1258,27 +1199,58 @@
 		}
 	}
 	.khoi-campus {
-		margin-top: 36px;
-		padding: 24px 28px;
+		margin-top: 40px;
+		padding: 28px;
 		border: 1px solid var(--teal-vien);
-		border-radius: 16px;
-		background: var(--teal-nhat);
+		border-radius: var(--bo-the);
+		background: linear-gradient(180deg, #f1faf6 0%, #ffffff 100%);
+		box-shadow: var(--bong-the);
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
+		flex-direction: column;
 		gap: 20px;
 	}
-	.campus-trai {
-		flex: 1 1 460px;
-	}
-	.campus-trai h2 {
-		margin: 6px 0 8px;
-		font: 700 1.4rem var(--serif);
+	.campus-dau h2 {
+		margin: 8px 0 6px;
+		font: 700 1.55rem var(--serif);
 		color: var(--muc);
 	}
-	.campus-trai p {
+	.campus-dau p {
 		margin: 0;
+		color: var(--mo);
+		max-width: 72ch;
+	}
+	.so-sanh-mien {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+	}
+	@media (max-width: 720px) {
+		.so-sanh-mien {
+			grid-template-columns: 1fr;
+		}
+	}
+	.the-mien {
+		padding: 18px;
+		border-radius: 14px;
+		border: 1px solid var(--ke);
+		background: var(--tam);
+	}
+	.the-mien.noi-bat {
+		border-color: var(--teal-vien);
+		background: var(--teal-nhat);
+	}
+	.nhan-mien-nho {
+		font-size: 0.76rem;
+		font-weight: 700;
+		color: var(--teal-dam);
+	}
+	.the-mien h3 {
+		margin: 6px 0;
+		font-size: 1.1rem;
+	}
+	.the-mien p {
+		margin: 0;
+		font-size: 0.88rem;
 		color: var(--mo);
 		line-height: 1.55;
 	}

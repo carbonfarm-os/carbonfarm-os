@@ -6,6 +6,20 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import ThanhDieuHuong from '#lib/ThanhDieuHuong.svelte';
+
+	let daChep = $state('');
+	async function saoChep(ma: string) {
+		try {
+			await navigator.clipboard.writeText(ma);
+			daChep = ma;
+			setTimeout(() => {
+				if (daChep === ma) daChep = '';
+			}, 2000);
+		} catch {
+			// Bỏ qua nếu trình duyệt chặn clipboard
+		}
+	}
 
 	type BanGhi = {
 		loai: string;
@@ -121,17 +135,7 @@
 <svelte:head><title>Kiểm chứng tín chỉ · CarbonFarm OS</title></svelte:head>
 
 <div class="trang">
-	<header class="dau">
-		<a class="ten" href="/">
-			<img class="logo-anh" src="/nen/logo-transparent.png" alt="Logo CarbonFarm OS" width="36" height="36" />
-			<span>CarbonFarm OS</span>
-		</a>
-		<nav aria-label="Trang chủ">
-			<a href="/">← Về trang chủ / Bàn làm việc</a>
-			<a href="/#cach-lam">Cách làm</a>
-			<a href="/#phuong-phap">Phương pháp</a>
-		</nav>
-	</header>
+	<ThanhDieuHuong trang="kiem-chung" hienDangNhap={false} />
 
 	<section class="mo" aria-labelledby="td">
 		<div class="mo-trai">
@@ -194,14 +198,46 @@
 				</div>
 
 				{#if kq.kieu === 'seri'}
-					<h2 id="kl">{kq.toan_ven ? 'Toàn vẹn.' : 'Có bản ghi không khớp.'}</h2>
-					<p>
-						Tín chỉ <code>{kq.so_seri}</code> hiện thuộc quyền sở hữu của <b>{kq.chu_so_huu_theo_so_cai.ten}</b> (mã số thuế
-						<code>{kq.chu_so_huu_theo_so_cai.ma_so_thue}</code>), được truy nguyên qua <b>{kq.su_kien.length}</b> bản ghi nối tiếp trên sổ cái.
-					</p>
+					{@const maSeri = kq.so_seri}
+					<div class="dau-chung-thu">
+						<span class="con-dau" class:hong={!kq.toan_ven} aria-hidden="true">
+							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M12 3 19 6v5.5c0 4.6-3.1 8.1-7 9.5-3.9-1.4-7-4.9-7-9.5V6l7-3Z" stroke-linejoin="round" />
+								{#if kq.toan_ven}
+									<path d="m8.5 12.2 2.4 2.4 4.8-5" stroke-linecap="round" stroke-linejoin="round" />
+								{:else}
+									<path d="M12 8.5v4.5m0 3h.01" stroke-linecap="round" />
+								{/if}
+							</svg>
+						</span>
+						<div>
+							<h2 id="kl">{kq.toan_ven ? 'Toàn vẹn đã xác minh.' : 'Có bản ghi không khớp.'}</h2>
+							<p>
+								Tín chỉ <code>{maSeri}</code> hiện thuộc quyền sở hữu của <b>{kq.chu_so_huu_theo_so_cai.ten}</b> (mã số thuế
+								<code>{kq.chu_so_huu_theo_so_cai.ma_so_thue}</code>), được truy nguyên qua <b>{kq.su_kien.length}</b> bản ghi nối tiếp trên sổ cái.
+							</p>
+						</div>
+						<button type="button" class="nut-chep" onclick={() => saoChep(maSeri)}>
+							{daChep === maSeri ? '✓ Đã chép sê-ri' : 'Chép sê-ri'}
+						</button>
+					</div>
 				{:else}
-					<h2 id="kl">Một commit trên sổ cái.</h2>
-					<p>Commit <code>{kq.commit}</code> · ghi lúc <b>{dinhDangLuc(kq.luc)}</b><br />{kq.thong_diep}</p>
+					{@const maCommit = kq.commit}
+					<div class="dau-chung-thu">
+						<span class="con-dau" aria-hidden="true">
+							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M12 3 19 6v5.5c0 4.6-3.1 8.1-7 9.5-3.9-1.4-7-4.9-7-9.5V6l7-3Z" stroke-linejoin="round" />
+								<path d="m8.5 12.2 2.4 2.4 4.8-5" stroke-linecap="round" stroke-linejoin="round" />
+							</svg>
+						</span>
+						<div>
+							<h2 id="kl">Một commit trên sổ cái.</h2>
+							<p>Commit <code>{maCommit}</code> · ghi lúc <b>{dinhDangLuc(kq.luc)}</b><br />{kq.thong_diep}</p>
+						</div>
+						<button type="button" class="nut-chep" onclick={() => saoChep(maCommit)}>
+							{daChep === maCommit ? '✓ Đã chép commit' : 'Chép commit'}
+						</button>
+					</div>
 				{/if}
 			</section>
 
@@ -267,44 +303,6 @@
 		max-width: 1240px;
 		margin: 0 auto;
 		padding: 0 var(--le) 96px;
-	}
-	.dau {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 24px;
-		min-height: 76px;
-		border-bottom: 1px solid var(--ke);
-	}
-	.ten {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		color: var(--muc);
-		font: 700 1.25rem var(--serif);
-		letter-spacing: -0.02em;
-		text-decoration: none;
-	}
-	.logo-anh {
-		display: block;
-		width: 36px;
-		height: 36px;
-		object-fit: contain;
-		filter: drop-shadow(0 2px 6px rgb(11 93 76 / 0.18));
-	}
-	.dau nav {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-	}
-	.dau nav a {
-		color: var(--mo);
-		font-size: 0.9375rem;
-		font-weight: 500;
-		text-decoration: none;
-	}
-	.dau nav a:hover {
-		color: var(--teal);
 	}
 
 	/* Khối tra cứu phẳng, không lồng thẻ trong thẻ */
@@ -595,14 +593,49 @@
 		}
 	}
 	@media (max-width: 640px) {
-		.dau nav {
-			display: none;
-		}
 		li {
 			grid-template-columns: 1fr;
 		}
 		.moc-thoi-gian {
 			display: none;
 		}
+	}
+	.dau-chung-thu {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 14px;
+	}
+	.dau-chung-thu > div {
+		flex: 1 1 320px;
+	}
+	.con-dau {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		border-radius: 14px;
+		background: var(--teal-nhat);
+		color: var(--teal-dam);
+		border: 1px solid var(--teal-vien);
+		flex-shrink: 0;
+	}
+	.con-dau.hong {
+		background: var(--xau-nen);
+		color: var(--xau);
+		border-color: var(--xau-vien);
+	}
+	.nut-chep {
+		padding: 7px 14px;
+		border-radius: 999px;
+		border: 1px solid var(--ke);
+		background: var(--tam);
+		color: var(--teal-dam);
+		font: 600 0.8rem var(--sans);
+		cursor: pointer;
+	}
+	.nut-chep:hover {
+		border-color: var(--teal-vien);
+		background: var(--teal-nhat);
 	}
 </style>

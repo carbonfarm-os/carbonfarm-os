@@ -232,6 +232,7 @@
 	{/if}
 
 	{#each ketQua as k (k.rowId)}
+		{@const buocHienTai = ({ cho_chay: 1, dang_chay: 2, cho_duyet: 3, da_duyet: 4, da_ghi_so: 5, tu_choi: 3, loi: 2 } as Record<string, number>)[k.trangThai] ?? 1}
 		<article class="kq" data-trang-thai={k.trangThai}>
 			<header class="kq-dau">
 				<div>
@@ -240,6 +241,18 @@
 				</div>
 				<span class="nhan {NHAN[k.trangThai] ?? ''}">{TRANG_THAI[k.trangThai] ?? k.trangThai}</span>
 			</header>
+
+			<ol class="tien-trinh-mrv" aria-label="Vòng đời đo đạc MRV">
+				{#each ['Yêu cầu', 'Vệ tinh', 'Chờ duyệt', 'Đã duyệt', 'Sổ Dolt'] as tenBuoc, idx}
+					<li
+						class:xong={idx + 1 < buocHienTai || k.trangThai === 'da_ghi_so'}
+						class:dang={idx + 1 === buocHienTai && k.trangThai !== 'da_ghi_so' && k.trangThai !== 'loi' && k.trangThai !== 'tu_choi'}
+						class:dung={idx + 1 === buocHienTai && (k.trangThai === 'loi' || k.trangThai === 'tu_choi')}
+					>
+						<span>{tenBuoc}</span>
+					</li>
+				{/each}
+			</ol>
 
 			{#if k.trangThai === 'loi'}
 				<p class="loi">{dinhDangLoiMrv(k.lyDoLoi)}</p>
@@ -707,5 +720,38 @@
 		border-radius: 12px;
 		background: var(--giay);
 		font-size: 0.75rem;
+	}
+	.tien-trinh-mrv {
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 4px;
+		margin: 2px 0 4px;
+		padding: 0;
+	}
+	.tien-trinh-mrv li {
+		text-align: center;
+		padding: 4px 2px;
+		border-radius: 6px;
+		font-size: 0.68rem;
+		font-weight: 600;
+		color: var(--mo);
+		background: var(--nen-mem);
+		border: 1px solid var(--ke-mem);
+	}
+	.tien-trinh-mrv li.xong {
+		background: var(--teal-nhat);
+		color: var(--teal-dam);
+		border-color: var(--teal-vien);
+	}
+	.tien-trinh-mrv li.dang {
+		background: var(--amber-nhat);
+		color: var(--amber-chu);
+		border-color: var(--amber-vien);
+	}
+	.tien-trinh-mrv li.dung {
+		background: var(--xau-nen);
+		color: var(--xau);
+		border-color: var(--xau-vien);
 	}
 </style>

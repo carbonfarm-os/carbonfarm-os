@@ -6,8 +6,9 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { batDauDangNhap, dangXuat, nguoiDung, tokenHienTai } from '#lib/dang-nhap.ts';
+	import { batDauDangNhap, nguoiDung, tokenHienTai } from '#lib/dang-nhap.ts';
 	import { goiGraphql, LoiNghiepVu } from '#lib/graphql.ts';
+	import ThanhDieuHuong from '#lib/ThanhDieuHuong.svelte';
 
 	type VaiTro = {
 		don_vi_id: string;
@@ -65,11 +66,32 @@
 		tong_diem_xanh: number;
 	};
 
-	const TAI_KHOAN_CAMPUS = [
-		{ ten: 'xavien-mau-1', nhan: 'Sinh viên Mẫu Một (Đơn vị A)', vai: 'Gửi hành động xanh, xem hộ chiếu xanh' },
-		{ ten: 'canbo-htx-mau', nhan: 'Cán bộ duyệt Mẫu A (Đơn vị A)', vai: 'Duyệt / từ chối hoạt động của Đơn vị A' },
-		{ ten: 'xavien-mau-2', nhan: 'Sinh viên Mẫu Hai (Đơn vị B)', vai: 'Đối chứng phân tách dữ liệu tenant B' },
-		{ ten: 'canbo-htx-mau-2', nhan: 'Cán bộ duyệt Mẫu B (Đơn vị B)', vai: 'Duyệt / từ chối hoạt động của Đơn vị B' }
+	const NHOM_TAI_KHOAN = [
+		{
+			maDonVi: 'CAMPUS-CNTT',
+			tenDonVi: 'Đơn vị A · Khoa Công nghệ Thông tin',
+			moTa: 'Tenant A — Dùng để gửi hành trình, duyệt chéo và kiểm chứng cách ly dữ liệu.',
+			taiKhoan: [
+				{ ten: 'xavien-mau-1', nhan: 'Sinh viên Mẫu Một', vai: 'Thành viên', laDuyet: false, viec: 'Gửi hành động xanh, xem hộ chiếu xanh và xuất CSV' },
+				{ ten: 'canbo-htx-mau', nhan: 'Cán bộ duyệt Mẫu A', vai: 'Người duyệt', laDuyet: true, viec: 'Phê duyệt / từ chối hoạt động của Đơn vị A (chặn tự duyệt)' }
+			]
+		},
+		{
+			maDonVi: 'CAMPUS-MT',
+			tenDonVi: 'Đơn vị B · Khoa Môi trường & Sinh học',
+			moTa: 'Tenant B — Đối chứng RLS: không thấy và không ghi chéo được vào Đơn vị A.',
+			taiKhoan: [
+				{ ten: 'xavien-mau-2', nhan: 'Sinh viên Mẫu Hai', vai: 'Thành viên', laDuyet: false, viec: 'Đối chứng positive/negative control của Tenant B' },
+				{ ten: 'canbo-htx-mau-2', nhan: 'Cán bộ duyệt Mẫu B', vai: 'Người duyệt', laDuyet: true, viec: 'Phê duyệt độc lập trong phạm vi Đơn vị B' }
+			]
+		}
+	] as const;
+
+	const QUY_TRINH = [
+		{ buoc: '01', ten: 'Ghi nhận hành trình', moTa: 'Chọn phương tiện thực tế, baseline & quãng đường; tính avoided_kg phía máy chủ.' },
+		{ buoc: '02', ten: 'Prefect điều phối', moTa: 'Luồng campus-hoat-dong tạo flow_run_id thật và log bền vững, không giữ worker.' },
+		{ buoc: '03', ten: 'Duyệt chéo 2 người', moTa: 'Người duyệt cùng đơn vị khác người gửi chốt quyết định; chặn tự duyệt & race.' },
+		{ buoc: '04', ten: 'Hộ chiếu & +10 điểm', moTa: 'Cộng điểm xanh độc lập với kgCO₂e; chỉ tính hồ sơ đã duyệt, tách biệt Farm.' }
 	] as const;
 
 	const TRUY_VAN_CAMPUS = `{
@@ -116,6 +138,7 @@
 	let dangTai = $state(false);
 	let loiTai = $state('');
 	let tab = $state<'gui' | 'ho-chieu' | 'duyet'>('gui');
+	let locTrangThai = $state<'tat_ca' | 'da_duyet' | 'cho_duyet' | 'tu_choi'>('tat_ca');
 
 	let vaiTro = $state<VaiTro | null>(null);
 	let tongHop = $state<TongHop | null>(null);
@@ -152,16 +175,41 @@
 	const uocTinh = $derived.by(() => {
 		const km = Number(form.quangDuongKm);
 		const thuc = hsMap[form.phuongTienThucTe];
-		if (!thuc || !Number.isFinite(km) || km <= 0) return { hopLe: false, giaTri: null as number | null, lyDo: 'Nhập quãng đường hợp lệ (> 0 km).' };
-		if (!form.phuongTienThayThe) return { hopLe: true, giaTri: null as number | null, lyDo: 'Chưa đủ điều kiện ước tính (thiếu phương tiện thay thế / baseline).' };
+		if (!thuc || !Number.isFinite(km) || km <= 0) {
+			return { hopLe: false, kieu: 'loi' as const, giaTri: null as number | null, lyDo: 'Nhập quãng đường hợp lệ (> 0 km).' };
+		}
+		if (!form.phuongTienThayThe) {
+			return {
+				hopLe: true,
+				kieu: 'thieu' as const,
+				giaTri: null as number | null,
+				lyDo: 'Chưa đủ điều kiện ước tính (thiếu phương tiện thay thế / baseline) — hệ thống giữ trống, không gán 0.'
+			};
+		}
 		const tt = hsMap[form.phuongTienThayThe];
-		if (!tt) return { hopLe: false, giaTri: null as number | null, lyDo: 'Chọn phương tiện thay thế hợp lệ.' };
-		const val = km * (Number(tt.heSoKgCo2eKm) - Number(thuc.heSoKgCo2eKm));
-		return { hopLe: true, giaTri: Math.round(val * 10000) / 10000, lyDo: '' };
+		if (!tt) return { hopLe: false, kieu: 'loi' as const, giaTri: null as number | null, lyDo: 'Chọn phương tiện thay thế hợp lệ.' };
+		const val = Math.round(km * (Number(tt.heSoKgCo2eKm) - Number(thuc.heSoKgCo2eKm)) * 10000) / 10000;
+		return { hopLe: true, kieu: val < 0 ? ('am' as const) : ('duong' as const), giaTri: val, lyDo: '' };
 	});
 
 	const dsChoDuyet = $derived(hoatDong.filter((h) => h.trangThai === 'cho_duyet'));
 	const dsSapXep = $derived([...hoatDong].sort((a, b) => b.taoLuc.localeCompare(a.taoLuc)));
+	const dsLoc = $derived(locTrangThai === 'tat_ca' ? dsSapXep : dsSapXep.filter((h) => h.trangThai === locTrangThai));
+	const dsCuaToi = $derived(dsSapXep.filter((h) => h.laCuaToi));
+
+	const tyLeBieuDo = $derived.by(() => {
+		const d = tongHop?.so_hoat_dong_duyet ?? 0;
+		const c = tongHop?.so_cho_duyet ?? 0;
+		const t = tongHop?.so_tu_choi ?? 0;
+		const tong = d + c + t;
+		if (!tong) return { tong: 0, duyet: 0, cho: 0, tuChoi: 0 };
+		return {
+			tong,
+			duyet: Math.round((d / tong) * 100),
+			cho: Math.round((c / tong) * 100),
+			tuChoi: Math.max(0, 100 - Math.round((d / tong) * 100) - Math.round((c / tong) * 100))
+		};
+	});
 
 	function dinhDangSo(v: number | string | null | undefined, n = 2) {
 		if (v === null || v === undefined || v === '') return '–';
@@ -175,6 +223,36 @@
 		if (t === 'da_duyet') return 'Đã duyệt';
 		if (t === 'tu_choi') return 'Từ chối';
 		return 'Chờ duyệt';
+	}
+
+	function bieuTuongPhuongTien(ma: string): string {
+		if (ma === 'di_bo') return 'M10 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-2 5 2-1 2 2 2 1M9 12l-2 5m4-5 2 5';
+		if (ma === 'xe_dap') return 'M5 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5 11l4-5h4l2 5M9 6l2 5';
+		if (ma === 'xe_buyt') return 'M4 5.5A2.5 2.5 0 0 1 6.5 3h7A2.5 2.5 0 0 1 16 5.5V14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5.5ZM4 9.5h12M6.5 15v2m7-2v2';
+		if (ma === 'xe_may') return 'M4.5 14a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm11 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM7 11.5h5l2-4h-3';
+		return 'M3.5 11.5 5 7h10l1.5 4.5V15h-13v-3.5ZM5.5 15v1.5m9-1.5v1.5M5 11.5h10';
+	}
+
+	function xuatCsvHoChieu() {
+		const tieuDe = ['ngay_thuc_hien', 'chien_dich', 'phuong_tien_thuc_te', 'phuong_tien_thay_the', 'quang_duong_km', 'avoided_kg', 'trang_thai', 'flow_run_id'];
+		const dong = dsCuaToi.map((h) => [
+			h.ngayThucHien,
+			cdMap[h.chienDichId]?.ma ?? '',
+			h.phuongTienThucTe,
+			h.phuongTienThayThe ?? '',
+			Number(h.quangDuongKm).toFixed(2),
+			h.avoidedKg === null ? '' : Number(h.avoidedKg).toFixed(4),
+			h.trangThai,
+			h.flowRunId ?? ''
+		]);
+		const csv = [tieuDe, ...dong].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+		const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = `ho-chieu-xanh-${vaiTro?.ma_don_vi?.toLowerCase() ?? 'campus'}-${homNay}.csv`;
+		a.click();
+		URL.revokeObjectURL(url);
 	}
 
 	async function taiDuLieu() {
@@ -277,59 +355,102 @@
 </svelte:head>
 
 <div class="trang">
-	<header class="dau">
-		<a class="ten" href="/">
-			<img src="/nen/logo-transparent.png" alt="Logo CarbonFarm OS" width="32" height="32" />
-			<span>CarbonFarm OS</span>
-			<span class="nhan-mien">Green Campus</span>
-		</a>
-		<nav class="dieu-huong">
-			<a href="/">Farm MRV</a>
-			<a href="/kiem-chung">Kiểm chứng sổ cái</a>
-			{#if nd}
-				<span class="nguoi-dung">{nd.ten}</span>
-				<button class="nut-chu" onclick={dangXuat}>Đăng xuất</button>
-			{:else}
-				<button class="nut" onclick={() => batDauDangNhap()}>Đăng nhập</button>
-			{/if}
-		</nav>
-	</header>
+	<ThanhDieuHuong
+		trang="campus"
+		nguoiDungTen={nd?.ten ?? null}
+		vaiNhan={vaiTro ? `${vaiTro.ma_don_vi} · ${vaiTro.vai_tro === 'nguoi_duyet' ? 'Người duyệt' : 'Thành viên'}` : ''}
+	/>
 
 	<main class="noi-dung">
-		<section class="banner">
-			<div>
-				<p class="eyebrow">Một lõi mở · Nhiều cộng đồng xanh</p>
-				<h1>Green Campus — Hộ chiếu hành động xanh</h1>
+		<section class="hero-campus">
+			<div class="hero-trai">
+				<div class="huy-hieu-chinh">
+					<span class="cham-xanh"></span>
+					<span>Một lõi mở · Nhiều cộng đồng xanh</span>
+				</div>
+				<h1>Green Campus —<br /><span class="nhan-xanh">Hộ chiếu hành động xanh</span></h1>
 				<p class="mo-ta">
-					Miền mở rộng chạy trên cùng hạ tầng DX-OS (Keycloak SSO, APISIX, PostGraphile GraphQL, PostgreSQL RLS, Prefect).
-					Dữ liệu nằm hoàn toàn trong schema <code>campus</code>, <strong>tách biệt với Farm MRV và không quy đổi tín chỉ hay khấu trừ Scope 1/2</strong>.
+					Miền mở rộng chạy trên cùng hạ tầng DX-OS. Toàn bộ dữ liệu nằm độc lập trong schema <code>campus</code>,
+					<strong>tách biệt với Farm MRV, không quy đổi tín chỉ và không khấu trừ Scope 1/2</strong>.
 				</p>
+				<div class="dai-pill">
+					<span>Keycloak SSO</span>
+					<span>PostGraphile GraphQL</span>
+					<span>PostgreSQL FORCE RLS</span>
+					<span>Prefect Workflow</span>
+				</div>
 			</div>
-			{#if vaiTro}
-				<div class="the-don-vi">
-					<span class="nhan-nho">Đơn vị của bạn (xác thực server-side)</span>
-					<strong>{vaiTro.ten_don_vi}</strong>
-					<div class="dong-tag">
-						<span class="tag">{vaiTro.ma_don_vi}</span>
-						<span class="tag vai">{vaiTro.vai_tro === 'nguoi_duyet' ? 'Người duyệt' : 'Thành viên'}</span>
+
+			<aside class="the-ho-chieu" aria-label="Thẻ Hộ chiếu Xanh">
+				<div class="hc-dau">
+					<div>
+						<span class="hc-eyebrow">GREEN CAMPUS PASSPORT</span>
+						<strong>{vaiTro ? vaiTro.ten_don_vi : 'Mô hình Hộ chiếu Xanh · ĐH Duy Tân'}</strong>
+					</div>
+					<span class="hc-badge">{vaiTro ? vaiTro.ma_don_vi : 'SCHEMA: CAMPUS'}</span>
+				</div>
+
+				<div class="hc-so">
+					<div>
+						<span>Điểm xanh (độc lập CO₂e)</span>
+						<strong>{vaiTro ? (hoChieu?.tong_diem_xanh ?? 0) : '+10'} <small>điểm</small></strong>
+					</div>
+					<div>
+						<span>Ước tính đã duyệt</span>
+						<strong>{vaiTro ? dinhDangSo(tongHop?.tong_avoided_kg, 2) : '+0,50'} <small>kgCO₂e</small></strong>
 					</div>
 				</div>
-			{/if}
+
+				<div class="hc-cong-thuc">
+					<code>avoided_kg = km × (baseline − actual)</code>
+					<span>Giữ giá trị âm · Thiếu baseline để trống · Chỉ tính hồ sơ đã duyệt</span>
+				</div>
+			</aside>
 		</section>
 
 		{#if !token}
+			<section class="dai-buoc" aria-label="Quy trình hoạt động Green Campus">
+				{#each QUY_TRINH as q}
+					<div class="the-buoc">
+						<span class="so-buoc">{q.buoc}</span>
+						<strong>{q.ten}</strong>
+						<p>{q.moTa}</p>
+					</div>
+				{/each}
+			</section>
+
 			<section class="khoi-dang-nhap">
-				<h2>Đăng nhập để trải nghiệm Green Campus (dữ liệu mẫu)</h2>
-				<p>
-					Chọn một tài khoản mẫu quyền thấp bên dưới để kiểm chứng luồng gửi hành động, duyệt bởi người khác và phân tách dữ liệu Đơn vị A / Đơn vị B:
-				</p>
-				<div class="luoi-tk">
-					{#each TAI_KHOAN_CAMPUS as tk}
-						<div class="the-tk">
-							<strong>{tk.nhan}</strong>
-							<code>{tk.ten}</code>
-							<p>{tk.vai}</p>
-							<button class="nut nho" onclick={() => batDauDangNhap(tk.ten)}>Đăng nhập tài khoản này</button>
+				<div class="dau-khoi">
+					<div>
+						<h2>Trải nghiệm với tài khoản mẫu (dữ liệu giả · quyền thấp)</h2>
+						<p>Chọn tài khoản ở Đơn vị A hoặc Đơn vị B để kiểm chứng trực tiếp phân tách RLS, chống tự duyệt và luồng Prefect.</p>
+					</div>
+					<span class="nhan-an-toan">Không cần quyền quản trị · OIDC PKCE</span>
+				</div>
+
+				<div class="luoi-don-vi">
+					{#each NHOM_TAI_KHOAN as nhom}
+						<div class="hop-don-vi">
+							<div class="dv-dau">
+								<span class="ma-dv">{nhom.maDonVi}</span>
+								<h3>{nhom.tenDonVi}</h3>
+								<p>{nhom.moTa}</p>
+							</div>
+							<div class="ds-tk-dv">
+								{#each nhom.taiKhoan as tk}
+									<div class="the-tk">
+										<div class="tk-dau">
+											<strong>{tk.nhan}</strong>
+											<span class="tag-vai" class:duyet={tk.laDuyet}>{tk.vai}</span>
+										</div>
+										<code class="tk-user">{tk.ten}</code>
+										<p>{tk.viec}</p>
+										<button type="button" class="nut nho rong" onclick={() => batDauDangNhap(tk.ten)}>
+											Đăng nhập {tk.ten} →
+										</button>
+									</div>
+								{/each}
+							</div>
 						</div>
 					{/each}
 				</div>
@@ -339,7 +460,7 @@
 		{:else if loiTai}
 			<div class="canh-bao-loi" role="alert">
 				<strong>Không tải được dữ liệu:</strong> {loiTai}
-				<button class="nut nhat nho" onclick={taiDuLieu}>Thử lại</button>
+				<button type="button" class="nut nhat nho" onclick={taiDuLieu}>Thử lại</button>
 			</div>
 		{:else if !vaiTro}
 			<div class="canh-bao-loi" role="alert">
@@ -347,97 +468,132 @@
 			</div>
 		{:else}
 			<div class="thanh-tab" role="tablist" aria-label="Chức năng Green Campus">
-				<button role="tab" aria-selected={tab === 'gui'} class:chon={tab === 'gui'} onclick={() => (tab = 'gui')}>
+				<button type="button" role="tab" aria-selected={tab === 'gui'} class:chon={tab === 'gui'} onclick={() => (tab = 'gui')}>
 					Ghi nhận hành động
 				</button>
-				<button role="tab" aria-selected={tab === 'ho-chieu'} class:chon={tab === 'ho-chieu'} onclick={() => (tab = 'ho-chieu')}>
+				<button type="button" role="tab" aria-selected={tab === 'ho-chieu'} class:chon={tab === 'ho-chieu'} onclick={() => (tab = 'ho-chieu')}>
 					Hộ chiếu & Tổng hợp đơn vị
 				</button>
 				{#if vaiTro.vai_tro === 'nguoi_duyet'}
-					<button role="tab" aria-selected={tab === 'duyet'} class:chon={tab === 'duyet'} onclick={() => (tab = 'duyet')}>
-						Phê duyệt ({dsChoDuyet.length})
+					<button type="button" role="tab" aria-selected={tab === 'duyet'} class:chon={tab === 'duyet'} onclick={() => (tab = 'duyet')}>
+						Phê duyệt <span class="dem-tab">{dsChoDuyet.length}</span>
 					</button>
 				{/if}
-				<button class="nut-lam-moi" onclick={taiDuLieu} disabled={dangTai}>
-					{dangTai ? 'Đang tải…' : 'Làm mới'}
+				<button type="button" class="nut-lam-moi" onclick={taiDuLieu} disabled={dangTai}>
+					{dangTai ? 'Đang đồng bộ…' : 'Làm mới dữ liệu'}
 				</button>
 			</div>
 
 			{#if tab === 'gui'}
 				<section class="khoi-hai-cot">
 					<form class="the-form" onsubmit={guiHoatDong}>
-						<h2>Ghi nhận hành trình xanh</h2>
-						<label>
-							<span>Chiến dịch đơn vị</span>
-							<select bind:value={form.chienDichId} required>
-								{#each chienDich.filter((c) => c.trangThai === 'dang_mo') as c}
-									<option value={c.rowId}>{c.ten} ({c.ma})</option>
-								{/each}
-							</select>
-						</label>
+						<div class="dau-form">
+							<h2>Ghi nhận hành trình xanh</h2>
+							<span class="ghi-chu-nho">Khóa chống trùng: <code>{khoaGui.slice(0, 8)}…</code></span>
+						</div>
 
 						<div class="hang-2">
+							<label>
+								<span>Chiến dịch đơn vị</span>
+								<select bind:value={form.chienDichId} required>
+									{#each chienDich.filter((c) => c.trangThai === 'dang_mo') as c}
+										<option value={c.rowId}>{c.ten} ({c.ma})</option>
+									{/each}
+								</select>
+							</label>
 							<label>
 								<span>Ngày thực hiện</span>
 								<input type="date" bind:value={form.ngayThucHien} max={homNay} required />
 							</label>
+						</div>
+
+						<div class="nhom-chon">
+							<span class="nhan-nhom">Phương tiện thực tế đã sử dụng</span>
+							<div class="luoi-phuong-tien">
+								{#each heSo as h}
+									<button
+										type="button"
+										class="the-pt"
+										class:chon={form.phuongTienThucTe === h.ma}
+										onclick={() => (form.phuongTienThucTe = h.ma)}
+									>
+										<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+										<strong>{h.ten}</strong>
+										<small>{Number(h.heSoKgCo2eKm).toFixed(2)} kg/km</small>
+									</button>
+								{/each}
+							</div>
+						</div>
+
+						<div class="nhom-chon">
+							<span class="nhan-nhom">Phương tiện thay thế (baseline so sánh)</span>
+							<div class="luoi-phuong-tien">
+								<button
+									type="button"
+									class="the-pt"
+									class:chon={form.phuongTienThayThe === ''}
+									onclick={() => (form.phuongTienThayThe = '')}
+								>
+									<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+										<circle cx="10" cy="10" r="7" />
+										<path d="M7 10h6" stroke-linecap="round" />
+									</svg>
+									<strong>Không baseline</strong>
+									<small>Để trống (NULL)</small>
+								</button>
+								{#each heSo as h}
+									<button
+										type="button"
+										class="the-pt"
+										class:chon={form.phuongTienThayThe === h.ma}
+										onclick={() => (form.phuongTienThayThe = h.ma)}
+									>
+										<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
+										</svg>
+										<strong>{h.ten}</strong>
+										<small>{Number(h.heSoKgCo2eKm).toFixed(2)} kg/km</small>
+									</button>
+								{/each}
+							</div>
+						</div>
+
+						<div class="hang-km">
 							<label>
 								<span>Quãng đường (km)</span>
 								<input type="number" step="0.1" min="0.1" max="500" bind:value={form.quangDuongKm} required />
 							</label>
-						</div>
-
-						<div class="hang-2">
-							<label>
-								<span>Phương tiện thực tế</span>
-								<select bind:value={form.phuongTienThucTe}>
-									{#each heSo as h}
-										<option value={h.ma}>{h.ten} ({Number(h.heSoKgCo2eKm).toFixed(2)} {h.donViDo})</option>
-									{/each}
-								</select>
-							</label>
-							<label>
-								<span>Phương tiện thay thế (baseline)</span>
-								<select bind:value={form.phuongTienThayThe}>
-									<option value="">— Không có baseline (chưa đủ điều kiện ước tính) —</option>
-									{#each heSo as h}
-										<option value={h.ma}>{h.ten} ({Number(h.heSoKgCo2eKm).toFixed(2)} {h.donViDo})</option>
-									{/each}
-								</select>
-							</label>
-						</div>
-
-						<div class="hop-uoc-tinh" class:am={uocTinh.giaTri !== null && uocTinh.giaTri < 0}>
-							<span class="nhan-nho">Ước tính trước khi gửi (hệ số fixture kgCO2e/km)</span>
-							{#if uocTinh.giaTri !== null}
-								<strong>{dinhDangSo(uocTinh.giaTri, 2)} kgCO₂e</strong>
-								{#if uocTinh.giaTri < 0}
-									<small>Lưu ý: phương tiện thực tế có hệ số cao hơn baseline — hệ thống giữ nguyên giá trị âm, không cắt về 0.</small>
+							<div class="hop-uoc-tinh" class:am={uocTinh.kieu === 'am'} class:thieu={uocTinh.kieu === 'thieu'}>
+								<span class="nhan-nho">Ước tính trước khi gửi (hệ số fixture)</span>
+								{#if uocTinh.giaTri !== null}
+									<strong>{dinhDangSo(uocTinh.giaTri, 2)} kgCO₂e</strong>
+									{#if uocTinh.giaTri < 0}
+										<small>Giữ nguyên giá trị âm (không cắt về 0).</small>
+									{/if}
+								{:else}
+									<p>{uocTinh.lyDo}</p>
 								{/if}
-							{:else}
-								<p>{uocTinh.lyDo}</p>
-							{/if}
+							</div>
 						</div>
 
 						{#if loiGui}<p class="loi-form" role="alert">{loiGui}</p>{/if}
 						{#if thanhCongGui}<p class="ok-form" role="status">{thanhCongGui}</p>{/if}
 
-						<div class="hang-nut">
-							<button class="nut" type="submit" disabled={dangGui}>
-								{dangGui ? 'Đang gửi…' : 'Gửi hoạt động chờ duyệt'}
-							</button>
-							<span class="ghi-chu-nho">Khóa chống trùng: <code>{khoaGui.slice(0, 8)}…</code></span>
-						</div>
+						<button class="nut" type="submit" disabled={dangGui}>
+							{dangGui ? 'Đang gửi lên GraphQL…' : 'Gửi hoạt động chờ duyệt'}
+						</button>
 					</form>
 
 					<aside class="the-huong-dan">
-						<h3>Quy tắc tính & kiểm soát</h3>
+						<h3>Quy tắc tính & kiểm soát server-side</h3>
 						<ul>
-							<li>Công thức server-side: <code>avoided_kg = km × (baseline − actual)</code> tính bằng số thập phân chính xác (<code>numeric</code>).</li>
-							<li>Hoạt động ở trạng thái <b>Chờ duyệt</b> hoặc <b>Từ chối</b> chưa đóng góp vào tổng đơn vị và chưa cộng điểm xanh.</li>
-							<li>Người duyệt phải thuộc cùng đơn vị và khác người gửi (chặn tự duyệt ở máy chủ).</li>
-							<li><b>Điểm xanh:</b> +10 điểm cho mỗi hoạt động hợp lệ đã duyệt — độc lập hoàn toàn với <code>kgCO₂e</code>, không quy đổi tiền hay tín chỉ.</li>
-							<li>Không thu GPS thô, ảnh hay dữ liệu cá nhân không cần thiết.</li>
+							<li>Công thức: <code>avoided_kg = km × (baseline − actual)</code> tính bằng <code>numeric</code> trên PostgreSQL.</li>
+							<li>Hồ sơ <b>Chờ duyệt</b> hoặc <b>Từ chối</b> chưa đóng góp tổng đơn vị và chưa cộng điểm xanh.</li>
+							<li>Chống tự duyệt (<code>UCP04</code>), bắt buộc lý do từ chối (<code>UCP05</code>), khóa sửa sau duyệt (<code>UCP06</code>), chống trùng khóa khác dữ liệu (<code>UCP08</code>).</li>
+							<li><b>Điểm xanh:</b> +10 điểm cho mỗi hoạt động đã duyệt — độc lập hoàn toàn với <code>kgCO₂e</code>.</li>
+							<li>Không thu GPS thô, ảnh hay PII không cần thiết.</li>
 						</ul>
 					</aside>
 				</section>
@@ -450,15 +606,15 @@
 						<strong>{hoChieu?.so_hoat_dong_duyet ?? 0} hoạt động</strong>
 						<small>Chờ duyệt: {hoChieu?.so_cho_duyet ?? 0} · Từ chối: {hoChieu?.so_tu_choi ?? 0}</small>
 					</div>
-					<div class="the-so">
+					<div class="the-so nhan-manh">
 						<span>Hộ chiếu của tôi · Điểm xanh</span>
 						<strong>{hoChieu?.tong_diem_xanh ?? 0} điểm</strong>
-						<small>Độc lập với kgCO₂e (10đ/hoạt động đã duyệt)</small>
+						<small>Độc lập với kgCO₂e (10đ/hoạt động duyệt)</small>
 					</div>
 					<div class="the-so">
 						<span>Tổng đơn vị ({tongHop?.ma_don_vi ?? ''}) · Đã duyệt</span>
 						<strong>{dinhDangSo(tongHop?.tong_avoided_kg, 2)} kgCO₂e</strong>
-						<small>{tongHop?.so_hoat_dong_duyet ?? 0} hồ sơ duyệt · Thiếu baseline: {tongHop?.so_thieu_baseline ?? 0}</small>
+						<small>{tongHop?.so_hoat_dong_duyet ?? 0} duyệt · Thiếu baseline: {tongHop?.so_thieu_baseline ?? 0}</small>
 					</div>
 					<div class="the-so">
 						<span>Tổng đơn vị · Điểm xanh</span>
@@ -467,10 +623,54 @@
 					</div>
 				</section>
 
+				<section class="the-bieu-do" aria-label="Tỷ lệ trạng thái hoạt động đơn vị">
+					<div class="bd-dau">
+						<strong>Phân bổ trạng thái hoạt động đơn vị ({tyLeBieuDo.tong} bản ghi)</strong>
+						<div class="chu-thich-bd">
+							<span><i class="dot tot"></i> Đã duyệt ({tongHop?.so_hoat_dong_duyet ?? 0})</span>
+							<span><i class="dot cho"></i> Chờ duyệt ({tongHop?.so_cho_duyet ?? 0})</span>
+							<span><i class="dot xau"></i> Từ chối ({tongHop?.so_tu_choi ?? 0})</span>
+						</div>
+					</div>
+					<svg class="thanh-ty-le" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+						<rect x="0" y="0" width="100" height="6" rx="3" fill="#e7f0eb" />
+						{#if tyLeBieuDo.tong > 0}
+							<rect x="0" y="0" width={tyLeBieuDo.duyet} height="6" rx="3" fill="#0b6351" />
+							<rect x={tyLeBieuDo.duyet} y="0" width={tyLeBieuDo.cho} height="6" fill="#d97706" />
+							<rect x={tyLeBieuDo.duyet + tyLeBieuDo.cho} y="0" width={tyLeBieuDo.tuChoi} height="6" fill="#dc2626" />
+						{/if}
+					</svg>
+				</section>
+
 				<section class="the-bang">
-					<h2>Nhật ký hoạt động của đơn vị ({dsSapXep.length})</h2>
-					{#if dsSapXep.length === 0}
-						<p class="trong">Chưa có hoạt động xanh nào trong đơn vị này.</p>
+					<div class="dau-bang">
+						<div>
+							<h2>Nhật ký hoạt động của đơn vị ({dsLoc.length})</h2>
+							<div class="bo-loc" role="group" aria-label="Lọc theo trạng thái">
+								{#each [
+									{ ma: 'tat_ca', nhan: 'Tất cả' },
+									{ ma: 'da_duyet', nhan: 'Đã duyệt' },
+									{ ma: 'cho_duyet', nhan: 'Chờ duyệt' },
+									{ ma: 'tu_choi', nhan: 'Từ chối' }
+								] as m}
+									<button
+										type="button"
+										class="chip-loc"
+										class:chon={locTrangThai === m.ma}
+										onclick={() => (locTrangThai = m.ma as typeof locTrangThai)}
+									>
+										{m.nhan}
+									</button>
+								{/each}
+							</div>
+						</div>
+						<button type="button" class="nut nhat nho" disabled={dsCuaToi.length === 0} onclick={xuatCsvHoChieu}>
+							Xuất CSV hộ chiếu của tôi ({dsCuaToi.length})
+						</button>
+					</div>
+
+					{#if dsLoc.length === 0}
+						<p class="trong">Không có hoạt động nào khớp bộ lọc hiện tại.</p>
 					{:else}
 						<div class="cuon-bang">
 							<table>
@@ -486,11 +686,11 @@
 									</tr>
 								</thead>
 								<tbody>
-									{#each dsSapXep as h}
+									{#each dsLoc as h}
 										<tr>
 											<td>{h.ngayThucHien}</td>
 											<td>{h.nguoiGuiTen} {#if h.laCuaToi}<span class="tag-nho">Bạn</span>{/if}</td>
-											<td>{cdMap[h.chienDichId]?.ma ?? '–'}</td>
+											<td><code>{cdMap[h.chienDichId]?.ma ?? '–'}</code></td>
 											<td>
 												{hsMap[h.phuongTienThucTe]?.ten ?? h.phuongTienThucTe}
 												{#if h.phuongTienThayThe}
@@ -539,21 +739,24 @@
 						<div class="ds-duyet">
 							{#each dsChoDuyet as h}
 								<article class="muc-duyet">
-									<div>
-										<strong>{h.nguoiGuiTen}</strong> · <span>{h.ngayThucHien}</span>
-										<p>
-											{hsMap[h.phuongTienThucTe]?.ten ?? h.phuongTienThucTe}
-											({Number(h.quangDuongKm).toFixed(1)} km)
-											{#if h.phuongTienThayThe}
-												thay cho {hsMap[h.phuongTienThayThe]?.ten ?? h.phuongTienThayThe}
-												→ <b>{dinhDangSo(h.avoidedKg, 2)} kgCO₂e</b>
-											{:else}
-												→ <em>Thiếu baseline (chưa đủ điều kiện ước tính)</em>
-											{/if}
-										</p>
+									<div class="duyet-dau">
+										<span class="avt-duyet">{h.nguoiGuiTen.trim().charAt(0).toLocaleUpperCase('vi')}</span>
+										<div>
+											<strong>{h.nguoiGuiTen}</strong> · <span>{h.ngayThucHien}</span>
+											<p>
+												{hsMap[h.phuongTienThucTe]?.ten ?? h.phuongTienThucTe}
+												({Number(h.quangDuongKm).toFixed(1)} km)
+												{#if h.phuongTienThayThe}
+													thay cho {hsMap[h.phuongTienThayThe]?.ten ?? h.phuongTienThayThe}
+													→ <b class:so-am={Number(h.avoidedKg) < 0}>{dinhDangSo(h.avoidedKg, 2)} kgCO₂e</b>
+												{:else}
+													→ <em>Thiếu baseline (chưa đủ điều kiện ước tính)</em>
+												{/if}
+											</p>
+										</div>
 									</div>
 									{#if h.laCuaToi}
-										<p class="tu-duyet">Hoạt động do chính bạn gửi — không thể tự duyệt (chặn cả server-side).</p>
+										<p class="tu-duyet">Hoạt động do chính bạn gửi — không thể tự duyệt (chặn cả server-side `UCP04`).</p>
 									{:else}
 										<div class="hanh-dong-duyet">
 											<input
@@ -562,18 +765,10 @@
 												value={lyDoMap[h.rowId] ?? ''}
 												oninput={(e) => (lyDoMap[h.rowId] = (e.currentTarget as HTMLInputElement).value)}
 											/>
-											<button
-												class="nut nho"
-												disabled={dangDuyetId === h.rowId}
-												onclick={() => xuLyDuyet(h.rowId, true)}
-											>
+											<button type="button" class="nut nho" disabled={dangDuyetId === h.rowId} onclick={() => xuLyDuyet(h.rowId, true)}>
 												{dangDuyetId === h.rowId ? 'Đang xử lý…' : 'Duyệt (+10đ)'}
 											</button>
-											<button
-												class="nut-do nho"
-												disabled={dangDuyetId === h.rowId}
-												onclick={() => xuLyDuyet(h.rowId, false)}
-											>
+											<button type="button" class="nut-do nho" disabled={dangDuyetId === h.rowId} onclick={() => xuLyDuyet(h.rowId, false)}>
 												Từ chối
 											</button>
 										</div>
@@ -589,80 +784,247 @@
 </div>
 
 <style>
-	.trang { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; color: #16241f; }
-	.dau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #d7e2dd; }
-	.ten { display: inline-flex; align-items: center; gap: 10px; font: 700 1.15rem 'Source Serif 4', Georgia, serif; color: #0f2620; text-decoration: none; }
-	.nhan-mien { font: 600 0.78rem 'Inter', sans-serif; padding: 3px 10px; border-radius: 999px; background: #e1f4ee; color: #0b5d4c; }
-	.dieu-huong { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 0.92rem; }
-	.dieu-huong a { color: #2b4940; text-decoration: none; font-weight: 500; }
-	.dieu-huong a:hover { color: #0b5d4c; }
-	.nguoi-dung { font-weight: 600; color: #0b5d4c; }
-	.nut-chu { background: none; border: none; color: #475569; cursor: pointer; font: inherit; }
-	.banner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; padding: 24px 0 20px; border-bottom: 1px solid #e2ebe7; }
-	.banner > div:first-child { flex: 1 1 520px; }
-	.eyebrow { margin: 0 0 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0b5d4c; }
-	h1 { margin: 0 0 8px; font: 700 clamp(1.45rem, 2.6vw, 2rem) 'Source Serif 4', Georgia, serif; }
-	.mo-ta { margin: 0; color: #3d544c; line-height: 1.55; max-width: 68ch; }
-	.the-don-vi { flex: 0 1 300px; padding: 14px 16px; border: 1px solid #cfe3db; border-radius: 12px; background: #f2faf7; display: flex; flex-direction: column; gap: 6px; }
-	.nhan-nho { font-size: 0.76rem; color: #4b655c; font-weight: 600; }
-	.dong-tag { display: flex; gap: 6px; flex-wrap: wrap; }
-	.tag { font-size: 0.76rem; padding: 2px 8px; border-radius: 999px; background: #fff; border: 1px solid #bfd7ce; font-weight: 600; }
-	.tag.vai { background: #0b5d4c; color: #fff; border-color: #0b5d4c; }
-	.khoi-dang-nhap { margin-top: 24px; padding: 20px; border: 1px solid #d7e2dd; border-radius: 14px; background: #fff; }
-	.luoi-tk { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
-	.the-tk { padding: 14px; border: 1px solid #dce6e2; border-radius: 10px; display: flex; flex-direction: column; gap: 6px; background: #fafcfb; }
-	.the-tk p { margin: 0; font-size: 0.86rem; color: #486158; flex: 1; }
-	.thanh-tab { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; align-items: center; }
-	.thanh-tab button[role='tab'] { padding: 9px 16px; border-radius: 999px; border: 1px solid #cbd9d3; background: #fff; color: #243b34; font-weight: 600; cursor: pointer; }
-	.thanh-tab button[role='tab'].chon { background: #0b5d4c; color: #fff; border-color: #0b5d4c; }
-	.nut-lam-moi { margin-left: auto; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd9d3; background: #fff; cursor: pointer; }
-	.khoi-hai-cot { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr); gap: 20px; align-items: start; }
-	@media (max-width: 820px) { .khoi-hai-cot { grid-template-columns: 1fr; } }
-	.the-form, .the-huong-dan, .the-bang { padding: 20px; border: 1px solid #d7e2dd; border-radius: 14px; background: #fff; }
-	.the-form { display: flex; flex-direction: column; gap: 14px; }
-	.the-form h2, .the-bang h2 { margin: 0 0 6px; font-size: 1.15rem; }
-	.the-form label { display: flex; flex-direction: column; gap: 5px; font-size: 0.9rem; font-weight: 600; color: #263e36; }
-	.the-form input, .the-form select { padding: 9px 11px; border: 1px solid #c2d4cd; border-radius: 8px; font: inherit; background: #fff; }
-	.hang-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+	.trang { max-width: 1200px; margin: 0 auto; padding: 0 var(--le) 72px; color: var(--than); }
+	.hero-campus {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+		gap: clamp(22px, 3.5vw, 44px);
+		align-items: center;
+		padding: clamp(24px, 4vw, 42px) 0 28px;
+		border-bottom: 1px solid var(--ke);
+	}
+	@media (max-width: 880px) { .hero-campus { grid-template-columns: 1fr; } }
+	.huy-hieu-chinh {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 14px;
+		padding: 5px 14px;
+		border-radius: 999px;
+		border: 1px solid var(--teal-vien);
+		background: var(--teal-nhat);
+		color: var(--teal-dam);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	.cham-xanh { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgb(11 99 81 / 0.2); }
+	h1 { margin: 0 0 12px; font: 700 clamp(1.7rem, 3.2vw, 2.45rem) var(--serif); line-height: 1.12; color: var(--muc); }
+	.nhan-xanh { color: var(--teal); }
+	.mo-ta { margin: 0 0 16px; color: var(--mo); line-height: 1.6; max-width: 60ch; }
+	.dai-pill { display: flex; flex-wrap: wrap; gap: 8px; }
+	.dai-pill span {
+		padding: 4px 11px;
+		border-radius: 999px;
+		border: 1px solid var(--ke);
+		background: var(--tam);
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: var(--than);
+	}
+
+	/* Thẻ Hộ chiếu Xanh */
+	.the-ho-chieu {
+		padding: 22px 24px;
+		border-radius: var(--bo-the);
+		background: linear-gradient(145deg, #07473a 0%, #0b6351 58%, #0f766e 100%);
+		color: #ecfdf5;
+		box-shadow: var(--bong-noi);
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		position: relative;
+		overflow: hidden;
+	}
+	.the-ho-chieu::after {
+		content: '';
+		position: absolute;
+		right: -36px;
+		top: -36px;
+		width: 150px;
+		height: 150px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgb(255 255 255 / 0.14), transparent 70%);
+		pointer-events: none;
+	}
+	.hc-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+	.hc-eyebrow { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; color: #a7f3d0; margin-bottom: 4px; }
+	.hc-dau strong { font-size: 1rem; color: #fff; }
+	.hc-badge {
+		padding: 3px 9px;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.14);
+		border: 1px solid rgb(255 255 255 / 0.22);
+		font-size: 0.72rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.hc-so {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+		padding: 14px 0;
+		border-top: 1px solid rgb(255 255 255 / 0.16);
+		border-bottom: 1px solid rgb(255 255 255 / 0.16);
+	}
+	.hc-so span { display: block; font-size: 0.76rem; color: #bbf7d0; margin-bottom: 4px; }
+	.hc-so strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; color: #fff; }
+	.hc-so small { font-size: 0.8rem; font-weight: 500; color: #d1fae5; }
+	.hc-cong-thuc { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #d1fae5; }
+	.hc-cong-thuc code { color: #fef3c7; background: rgb(0 0 0 / 0.22); padding: 4px 8px; border-radius: 6px; width: fit-content; }
+
+	/* Dải quy trình 4 bước */
+	.dai-buoc {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 14px;
+		margin-top: 24px;
+	}
+	@media (max-width: 900px) { .dai-buoc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 520px) { .dai-buoc { grid-template-columns: 1fr; } }
+	.the-buoc {
+		padding: 16px;
+		border-radius: 14px;
+		border: 1px solid var(--ke);
+		background: var(--tam);
+		box-shadow: var(--bong-the);
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.so-buoc { font: 700 0.75rem var(--mono); color: var(--teal); background: var(--teal-nhat); padding: 2px 8px; border-radius: 999px; width: fit-content; }
+	.the-buoc strong { font-size: 0.96rem; color: var(--muc); }
+	.the-buoc p { margin: 0; font-size: 0.84rem; color: var(--mo); line-height: 1.5; }
+
+	/* Khối đăng nhập theo 2 đơn vị A/B */
+	.khoi-dang-nhap { margin-top: 26px; padding: 24px; border: 1px solid var(--ke); border-radius: var(--bo-the); background: var(--tam); box-shadow: var(--bong-the); }
+	.dau-khoi { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+	.dau-khoi h2 { margin: 0 0 4px; font-size: 1.3rem; }
+	.dau-khoi p { margin: 0; font-size: 0.9rem; color: var(--mo); }
+	.nhan-an-toan { padding: 5px 12px; border-radius: 999px; background: var(--nen-phu); border: 1px solid var(--ke); font-size: 0.78rem; font-weight: 600; color: var(--teal-dam); }
+	.luoi-don-vi { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+	@media (max-width: 820px) { .luoi-don-vi { grid-template-columns: 1fr; } }
+	.hop-don-vi { padding: 18px; border-radius: 14px; border: 1px solid var(--ke); background: var(--nen-mem); display: flex; flex-direction: column; gap: 14px; }
+	.dv-dau h3 { margin: 6px 0 4px; font-size: 1.05rem; }
+	.dv-dau p { margin: 0; font-size: 0.84rem; color: var(--mo); }
+	.ma-dv { display: inline-block; font: 700 0.72rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--tam); border: 1px solid var(--teal-vien); color: var(--teal-dam); }
+	.ds-tk-dv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+	@media (max-width: 560px) { .ds-tk-dv { grid-template-columns: 1fr; } }
+	.the-tk { padding: 14px; border-radius: 12px; border: 1px solid var(--ke); background: var(--tam); display: flex; flex-direction: column; gap: 7px; }
+	.tk-dau { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+	.tk-dau strong { font-size: 0.92rem; color: var(--muc); }
+	.tag-vai { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--teal-nhat); color: var(--teal-dam); }
+	.tag-vai.duyet { background: var(--amber-nhat); color: var(--amber-chu); }
+	.tk-user { font-size: 0.8rem; color: var(--mo); }
+	.the-tk p { margin: 0; font-size: 0.82rem; color: var(--mo); flex: 1; line-height: 1.45; }
+
+	/* Tabs & Form sau đăng nhập */
+	.thanh-tab { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px; align-items: center; }
+	.thanh-tab button[role='tab'] {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 9px 16px;
+		border-radius: 999px;
+		border: 1px solid var(--ke);
+		background: var(--tam);
+		color: var(--than);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.thanh-tab button[role='tab'].chon { background: var(--teal); color: #fff; border-color: var(--teal); }
+	.dem-tab { padding: 1px 7px; border-radius: 999px; background: rgb(255 255 255 / 0.22); font-size: 0.78rem; }
+	.nut-lam-moi { margin-left: auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ke); background: var(--tam); font-weight: 600; color: var(--mo); cursor: pointer; }
+	.khoi-hai-cot { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.75fr); gap: 20px; align-items: start; }
+	@media (max-width: 860px) { .khoi-hai-cot { grid-template-columns: 1fr; } }
+	.the-form, .the-huong-dan, .the-bang, .the-bieu-do {
+		padding: 22px;
+		border: 1px solid var(--ke);
+		border-radius: var(--bo-the);
+		background: var(--tam);
+		box-shadow: var(--bong-the);
+	}
+	.the-form { display: flex; flex-direction: column; gap: 16px; }
+	.dau-form { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+	.the-form h2, .the-bang h2 { margin: 0; font-size: 1.2rem; }
+	.the-form label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 600; color: var(--than); }
+	.the-form input, .the-form select { padding: 10px 12px; border: 1px solid var(--ke); border-radius: 10px; font: inherit; background: var(--tam); }
+	.hang-2 { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 12px; }
 	@media (max-width: 560px) { .hang-2 { grid-template-columns: 1fr; } }
-	.hop-uoc-tinh { padding: 12px 14px; border-radius: 10px; background: #f2faf7; border: 1px dashed #77b8a6; display: flex; flex-direction: column; gap: 4px; }
-	.hop-uoc-tinh.am { background: #fef7f2; border-color: #e09a6c; }
-	.hop-uoc-tinh strong { font-size: 1.3rem; color: #0b5d4c; }
-	.hop-uoc-tinh.am strong { color: #b45309; }
-	.hop-uoc-tinh p, .hop-uoc-tinh small { margin: 0; font-size: 0.85rem; color: #475569; }
-	.hang-nut { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-	.ghi-chu-nho { font-size: 0.8rem; color: #64748b; }
-	.nut { padding: 10px 18px; border: none; border-radius: 8px; background: #0b5d4c; color: #fff; font-weight: 600; cursor: pointer; }
-	.nut.nho, .nut-do.nho { padding: 7px 12px; font-size: 0.86rem; }
-	.nut.nhat { background: #e8f3ef; color: #0b5d4c; }
-	.nut:disabled { opacity: 0.6; cursor: not-allowed; }
-	.nut-do { padding: 10px 16px; border: 1px solid #dc2626; border-radius: 8px; background: #fff; color: #b91c1c; font-weight: 600; cursor: pointer; }
+	.nhom-chon { display: flex; flex-direction: column; gap: 8px; }
+	.nhan-nhom { font-size: 0.88rem; font-weight: 600; color: var(--than); }
+	.luoi-phuong-tien { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+	.the-pt {
+		padding: 10px 8px;
+		border-radius: 12px;
+		border: 1.5px solid var(--ke);
+		background: var(--nen-mem);
+		color: var(--than);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 3px;
+		cursor: pointer;
+		transition: border-color 0.15s var(--de), background 0.15s var(--de);
+	}
+	.the-pt strong { font-size: 0.84rem; }
+	.the-pt small { font-size: 0.72rem; color: var(--mo); font-variant-numeric: tabular-nums; }
+	.the-pt.chon { border-color: var(--teal); background: var(--teal-nhat); color: var(--teal-dam); }
+	.hang-km { display: grid; grid-template-columns: minmax(140px, 0.45fr) 1fr; gap: 12px; align-items: stretch; }
+	@media (max-width: 600px) { .hang-km { grid-template-columns: 1fr; } }
+	.hop-uoc-tinh { padding: 12px 14px; border-radius: 12px; background: var(--teal-nhat); border: 1px dashed var(--teal-vien); display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+	.hop-uoc-tinh.am { background: #fef2f2; border-color: #fca5a5; }
+	.hop-uoc-tinh.thieu { background: var(--amber-nhat); border-color: var(--amber-vien); }
+	.hop-uoc-tinh strong { font-size: 1.35rem; color: var(--teal-dam); font-variant-numeric: tabular-nums; }
+	.hop-uoc-tinh.am strong { color: var(--xau); }
+	.hop-uoc-tinh p, .hop-uoc-tinh small { margin: 0; font-size: 0.82rem; color: var(--than); }
+	.nhan-nho { font-size: 0.74rem; color: var(--mo); font-weight: 600; }
+	.ghi-chu-nho { font-size: 0.8rem; color: var(--mo); }
 	.the-huong-dan h3 { margin: 0 0 10px; font-size: 1rem; }
-	.the-huong-dan ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; color: #3d544c; line-height: 1.5; }
-	.luoi-chi-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-	.the-so { padding: 16px; border: 1px solid #d7e2dd; border-radius: 12px; background: #fff; display: flex; flex-direction: column; gap: 4px; }
-	.the-so span { font-size: 0.82rem; color: #4b655c; font-weight: 600; }
-	.the-so strong { font-size: 1.35rem; color: #0b5d4c; }
-	.the-so small { font-size: 0.78rem; color: #64748b; }
+	.the-huong-dan ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; font-size: 0.86rem; color: var(--mo); line-height: 1.5; }
+
+	/* Hộ chiếu, Biểu đồ & Bảng */
+	.luoi-chi-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+	.the-so { padding: 18px; border: 1px solid var(--ke); border-radius: 14px; background: var(--tam); box-shadow: var(--bong-the); display: flex; flex-direction: column; gap: 4px; }
+	.the-so.nhan-manh { border-color: var(--teal-vien); background: var(--teal-nhat); }
+	.the-so span { font-size: 0.8rem; color: var(--mo); font-weight: 600; }
+	.the-so strong { font-size: 1.45rem; color: var(--teal-dam); font-variant-numeric: tabular-nums; }
+	.the-so small { font-size: 0.78rem; color: var(--mo); }
+	.the-bieu-do { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+	.bd-dau { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.88rem; }
+	.chu-thich-bd { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--mo); }
+	.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+	.dot.tot { background: #0b6351; }
+	.dot.cho { background: #d97706; }
+	.dot.xau { background: #dc2626; }
+	.thanh-ty-le { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; }
+	.dau-bang { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+	.bo-loc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+	.chip-loc { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--ke); background: var(--nen-mem); font-size: 0.8rem; font-weight: 600; color: var(--mo); cursor: pointer; }
+	.chip-loc.chon { background: var(--teal); color: #fff; border-color: var(--teal); }
 	.cuon-bang { overflow-x: auto; }
-	table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-	th, td { padding: 10px 8px; border-bottom: 1px solid #e7efec; text-align: left; vertical-align: top; }
-	th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: #526d63; }
-	td small { display: block; color: #64748b; font-size: 0.78rem; }
-	.tag-nho { font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; background: #e1f4ee; color: #0b5d4c; margin-left: 4px; }
-	.thieu-base { font-size: 0.8rem; color: #92400e; background: #fef3c7; padding: 2px 7px; border-radius: 6px; }
-	.so-am { color: #b45309; }
-	.tt { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
-	.tt-da_duyet { background: #dcfce7; color: #166534; }
-	.tt-cho_duyet { background: #fef3c7; color: #92400e; }
-	.tt-tu_choi { background: #fee2e2; color: #991b1b; }
-	.ds-duyet { display: flex; flex-direction: column; gap: 12px; }
-	.muc-duyet { padding: 14px; border: 1px solid #dce6e2; border-radius: 10px; display: flex; flex-direction: column; gap: 10px; }
-	.muc-duyet p { margin: 4px 0 0; font-size: 0.9rem; }
+	table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+	th, td { padding: 11px 8px; border-bottom: 1px solid var(--ke-mem); text-align: left; vertical-align: top; }
+	th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mo); }
+	td small { display: block; color: var(--mo); font-size: 0.76rem; }
+	.tag-nho { font-size: 0.7rem; padding: 1px 6px; border-radius: 999px; background: var(--teal-nhat); color: var(--teal-dam); margin-left: 4px; font-weight: 600; }
+	.thieu-base { font-size: 0.78rem; color: var(--amber-chu); background: var(--amber-nhat); padding: 2px 8px; border-radius: 6px; }
+	.so-am { color: var(--xau); }
+	.tt { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; }
+	.tt-da_duyet { background: var(--tot-nen); color: #166534; }
+	.tt-cho_duyet { background: var(--amber-nhat); color: var(--amber-chu); }
+	.tt-tu_choi { background: var(--xau-nen); color: var(--xau); }
+
+	/* Duyệt */
+	.ds-duyet { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+	.muc-duyet { padding: 16px; border: 1px solid var(--ke); border-radius: 14px; background: var(--nen-mem); display: flex; flex-direction: column; gap: 12px; }
+	.duyet-dau { display: flex; gap: 12px; align-items: flex-start; }
+	.avt-duyet { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; flex-shrink: 0; }
+	.duyet-dau p { margin: 4px 0 0; font-size: 0.88rem; }
 	.hanh-dong-duyet { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-	.hanh-dong-duyet input { flex: 1 1 220px; padding: 7px 10px; border: 1px solid #c2d4cd; border-radius: 8px; font: inherit; }
-	.tu-duyet { margin: 0; font-size: 0.85rem; color: #92400e; }
-	.loi-form, .canh-bao-loi { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.9rem; }
-	.ok-form { margin: 8px 0; padding: 10px 12px; border-radius: 8px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.9rem; }
-	.thong-bao, .trong { color: #4b655c; margin: 16px 0; }
+	.hanh-dong-duyet input { flex: 1 1 220px; padding: 8px 12px; border: 1px solid var(--ke); border-radius: 10px; font: inherit; background: var(--tam); }
+	.tu-duyet { margin: 0; font-size: 0.84rem; color: var(--amber-chu); }
+	.nut-do { padding: 9px 14px; border: 1px solid var(--xau); border-radius: 10px; background: var(--tam); color: var(--xau); font-weight: 600; cursor: pointer; }
+	.loi-form, .canh-bao-loi { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--xau-nen); color: var(--xau); border: 1px solid var(--xau-vien); font-size: 0.88rem; }
+	.ok-form { margin: 8px 0; padding: 10px 14px; border-radius: 10px; background: var(--tot-nen); color: #065f46; border: 1px solid var(--tot-vien); font-size: 0.88rem; }
+	.thong-bao, .trong { color: var(--mo); margin: 16px 0; }
 </style>
