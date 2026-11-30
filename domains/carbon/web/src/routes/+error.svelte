@@ -10,7 +10,7 @@
 </svelte:head>
 
 <div class="trang-loi">
-	<ThanhDieuHuong trang="farm" />
+	<ThanhDieuHuong trang="loi" />
 	<main class="khung-loi">
 		<span class="ma-loi">{page.status}</span>
 		<h1>{page.status === 404 ? 'Không tìm thấy trang này.' : 'Đã xảy ra sự cố tạm thời.'}</h1>

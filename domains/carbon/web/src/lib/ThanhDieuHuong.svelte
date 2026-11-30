@@ -11,7 +11,7 @@
 		hrefKiemChung = '/kiem-chung',
 		hienDangNhap = true
 	}: {
-		trang?: 'farm' | 'campus' | 'kiem-chung';
+		trang?: 'farm' | 'campus' | 'kiem-chung' | 'loi';
 		nguoiDungTen?: string | null;
 		vaiNhan?: string;
 		hrefKiemChung?: string;

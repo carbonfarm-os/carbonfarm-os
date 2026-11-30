@@ -4,7 +4,7 @@
 // Keycloak và web cùng origin qua gateway (/auth và /), client công khai "web" của realm dxos.
 const REALM = '/auth/realms/dxos/protocol/openid-connect';
 const CLIENT_ID = 'web';
-const KHOA = { verifier: 'pkce-verifier', state: 'pkce-state', token: 'token' } as const;
+const KHOA = { verifier: 'pkce-verifier', state: 'pkce-state', token: 'token', dich: 'sau-dang-nhap' } as const;
 
 export interface Token {
 	access_token: string;
@@ -40,6 +40,10 @@ export async function batDauDangNhap(goiYTen?: string): Promise<void> {
 	const state = ngauNhien(16);
 	sessionStorage.setItem(KHOA.verifier, verifier);
 	sessionStorage.setItem(KHOA.state, state);
+	const hienTai = `${location.pathname}${location.search}`;
+	if (hienTai.startsWith('/') && !hienTai.startsWith('/dang-nhap')) {
+		sessionStorage.setItem(KHOA.dich, hienTai);
+	}
 	const q = new URLSearchParams({
 		client_id: CLIENT_ID,
 		response_type: 'code',
@@ -83,6 +87,12 @@ export async function hoanTatDangNhap(url: URL): Promise<Token> {
 	};
 	sessionStorage.setItem(KHOA.token, JSON.stringify(token));
 	return token;
+}
+
+export function dichSauDangNhap(): string {
+	const d = sessionStorage.getItem(KHOA.dich);
+	sessionStorage.removeItem(KHOA.dich);
+	return d && d.startsWith('/') && !d.startsWith('//') && !d.startsWith('/dang-nhap') ? d : '/';
 }
 
 export function tokenHienTai(): Token | null {
