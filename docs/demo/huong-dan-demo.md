@@ -23,9 +23,10 @@ Tiếp theo, tạo một **lô đã đo, đang chờ duyệt**. Việc đo cần
 ### Tài khoản mẫu
 | Tài khoản | Vai | Dùng ở bước |
 |---|---|---|
-| `canbo-htx-mau` | Cán bộ hợp tác xã | Vẽ lô, duyệt MRV, cấp tín chỉ, tạo lệnh bán, app di động |
-| `canbo-htx-mau-2` | Cán bộ hợp tác xã thứ hai | Duyệt lệnh bán do người kia tạo |
-| `xavien-mau-1` | Xã viên | Xem lô của mình (tùy chọn) |
+| `canbo-htx-mau` | Cán bộ HTX · Người duyệt Đơn vị A (`CAMPUS-CNTT`) | Vẽ lô, duyệt MRV, cấp tín chỉ, tạo lệnh bán, app di động, duyệt/từ chối Green Campus Đơn vị A |
+| `canbo-htx-mau-2` | Cán bộ HTX thứ hai · Người duyệt Đơn vị B (`CAMPUS-MT`) | Duyệt lệnh bán do người kia tạo, đối chứng cách ly RLS Đơn vị B trên `/campus` |
+| `xavien-mau-1` | Xã viên · Thành viên Đơn vị A (`CAMPUS-CNTT`) | Xem lô của mình (Farm), gửi hành động xanh & xuất CSV hộ chiếu Đơn vị A (`/campus`) |
+| `xavien-mau-2` | Xã viên · Thành viên Đơn vị B (`CAMPUS-MT`) | Đối chứng thành viên Đơn vị B trên `/campus` (không thấy dữ liệu Đơn vị A) |
 
 Mật khẩu do OpenBao sinh lúc dựng, mỗi máy một khác. Lấy bằng lệnh:
 
@@ -64,6 +65,17 @@ Chạy app theo [`domains/carbon/di-dong/README.md`](../../domains/carbon/di-don
 | 14 | Chạm một lô, rồi chạm một dải sê-ri trong ví | Chi tiết lô và các kỳ đo; chạm sê-ri thì mở màn kiểm chứng của sê-ri đó |
 
 Simulator iOS và máy ảo không có máy ảnh thật nên không quét QR được; dùng ô gõ sê-ri.
+
+### Miền mở rộng Green Campus (`/campus`)
+Chạy trực tiếp trên cùng hạ tầng DX-OS (Keycloak SSO, APISIX, PostGraphile GraphQL, PostgreSQL FORCE RLS, Prefect), tách biệt hoàn toàn dữ liệu với Farm MRV (`schema campus`, không quy đổi tín chỉ, không khấu trừ Scope 1/2). Chi tiết kiến trúc xem [`docs/campus.md`](../campus.md).
+
+| # | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 15 | Mở `/campus` (chưa đăng nhập), bấm **Đăng nhập →** ở thẻ `xavien-mau-1` (Đơn vị A · `CAMPUS-CNTT`) | Xác thực Keycloak PKCE xong quay thẳng về `/campus`, hiện Hộ chiếu Xanh của Đơn vị A (`+0,50 kgCO₂e`, `10 điểm`), không có tab **Phê duyệt** |
+| 16 | Trên form ghi nhận hành trình, chọn thử: (a) `Xe đạp` thay `Xe máy xăng`, `5 km`; (b) `Ô tô cá nhân` thay `Xe đạp`, `5 km`; (c) `Không baseline` | (a) `+0,50 kgCO₂e`; (b) `-0,75 kgCO₂e` (giữ nguyên giá trị âm, không cắt về 0); (c) báo giữ trống `NULL` (không gán 0) |
+| 17 | Gửi một hành trình thật (`Xe đạp` thay `Xe máy xăng`, `3,5 km`) rồi bấm **Xuất CSV hộ chiếu của tôi** | Toast xác nhận; bản ghi mới hiện trạng thái **Chờ duyệt**, luồng Prefect `campus-hoat-dong` tự chạy và ghi mã `flow_run_id`; tải tệp CSV sạch không lỗi |
+| 18 | Đăng xuất, đăng nhập `canbo-htx-mau` (Người duyệt Đơn vị A), mở tab **Phê duyệt**: thử bấm **Từ chối** để trống lý do, sau đó bấm **Duyệt (+10đ)** | Lý do rỗng bị chặn; duyệt thành công cộng `+10 điểm` xanh và `+0,35 kgCO₂e` vào tổng Đơn vị A (`+0,85 kgCO₂e`, `20 điểm`) |
+| 19 | Đăng xuất, đăng nhập `canbo-htx-mau-2` hoặc `xavien-mau-2` (Đơn vị B · `CAMPUS-MT`) | Chỉ thấy dữ liệu Đơn vị B (`+0,48 kgCO₂e`, `10 điểm`); tuyệt đối không thấy hoạt động hay số liệu của Đơn vị A (kiểm chứng PostgreSQL FORCE RLS) |
 
 ## 3. Ảnh tham khảo
 Ảnh chụp từ một lần chạy luồng trên với dữ liệu giả. Ảnh nền chứa dữ liệu Copernicus Sentinel đã qua xử lý (2026).
