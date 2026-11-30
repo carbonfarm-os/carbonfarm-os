@@ -446,7 +446,7 @@
 										<code class="tk-user">{tk.ten}</code>
 										<p>{tk.viec}</p>
 										<button type="button" class="nut nho rong" onclick={() => batDauDangNhap(tk.ten)}>
-											Đăng nhập {tk.ten} →
+											Đăng nhập →
 										</button>
 									</div>
 								{/each}
@@ -901,15 +901,14 @@
 	.dau-khoi h2 { margin: 0 0 4px; font-size: 1.3rem; }
 	.dau-khoi p { margin: 0; font-size: 0.9rem; color: var(--mo); }
 	.nhan-an-toan { padding: 5px 12px; border-radius: 999px; background: var(--nen-phu); border: 1px solid var(--ke); font-size: 0.78rem; font-weight: 600; color: var(--teal-dam); }
-	.luoi-don-vi { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+	.luoi-don-vi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 	@media (max-width: 820px) { .luoi-don-vi { grid-template-columns: 1fr; } }
-	.hop-don-vi { padding: 18px; border-radius: 14px; border: 1px solid var(--ke); background: var(--nen-mem); display: flex; flex-direction: column; gap: 14px; }
+	.hop-don-vi { min-width: 0; padding: 18px; border-radius: 14px; border: 1px solid var(--ke); background: var(--nen-mem); display: flex; flex-direction: column; gap: 14px; }
 	.dv-dau h3 { margin: 6px 0 4px; font-size: 1.05rem; }
 	.dv-dau p { margin: 0; font-size: 0.84rem; color: var(--mo); }
 	.ma-dv { display: inline-block; font: 700 0.72rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--tam); border: 1px solid var(--teal-vien); color: var(--teal-dam); }
-	.ds-tk-dv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-	@media (max-width: 560px) { .ds-tk-dv { grid-template-columns: 1fr; } }
-	.the-tk { padding: 14px; border-radius: 12px; border: 1px solid var(--ke); background: var(--tam); display: flex; flex-direction: column; gap: 7px; }
+	.ds-tk-dv { display: grid; grid-template-columns: 1fr; gap: 12px; }
+	.the-tk { min-width: 0; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--ke); background: var(--tam); display: flex; flex-direction: column; gap: 7px; }
 	.tk-dau { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
 	.tk-dau strong { font-size: 0.92rem; color: var(--muc); }
 	.tag-vai { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--teal-nhat); color: var(--teal-dam); }
