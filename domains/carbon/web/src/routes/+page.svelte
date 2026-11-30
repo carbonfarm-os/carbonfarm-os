@@ -543,7 +543,7 @@
 								<dt>Diện tích ranh giới</dt>
 								<svg class="kpi-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 2v12M2 8h12"/></svg>
 							</div>
-							<dd>{tongHa.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ha</dd>
+							<dd>{tongHa.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}&nbsp;ha</dd>
 						</div>
 						<div class="kpi-the">
 							<div class="kpi-dau">

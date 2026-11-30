@@ -44,6 +44,7 @@
 	let form = $state({ maNguoiMua: '', soLuong: '', donGia: '' });
 	let lyDo = $state<Record<string, string>>({});
 	let loi = $state<{ thongBao: string; goiY?: string } | null>(null);
+	let dangTai = $state(true);
 	let dangGui = $state(false);
 	let hen: ReturnType<typeof setTimeout> | undefined;
 
@@ -70,6 +71,8 @@
 			if (dangGiaoDich && !lenh.some((l) => l.trangThai === 'da_duyet')) onThayDoi();
 		} catch (e) {
 			loi = { thongBao: (e as Error).message };
+		} finally {
+			dangTai = false;
 		}
 		if (lenh.some((l) => l.trangThai === 'da_duyet')) hen = setTimeout(tai, 3000);
 	}
@@ -178,7 +181,12 @@
 	<div role="alert" class="loi"><b>{loi.thongBao}</b>{#if loi.goiY}<br />{loi.goiY}{/if}</div>
 {/if}
 
-{#if lenh.length}
+{#if dangTai && !lenh.length}
+	<section class="ds-lenh" aria-label="Đang tải lệnh bán">
+		<div class="xuong-vi"></div>
+		<div class="xuong-vi"></div>
+	</section>
+{:else if lenh.length}
 	<section class="ds-lenh" aria-labelledby="lenh-td">
 		<div class="dau-muc">
 			<h2 id="lenh-td">Lệnh bán ({lenh.length})</h2>
@@ -239,6 +247,17 @@
 		gap: 10px;
 		padding-top: 10px;
 		border-top: 1px solid var(--ke);
+	}
+	.xuong-vi {
+		height: 76px;
+		border-radius: 12px;
+		background: linear-gradient(90deg, #e8efec 25%, #f3f7f5 50%, #e8efec 75%);
+		background-size: 200% 100%;
+		animation: lap-lanh-vi 1.4s ease-in-out infinite;
+	}
+	@keyframes lap-lanh-vi {
+		0% { background-position: 200% 0; }
+		100% { background-position: -200% 0; }
 	}
 	.dau-muc {
 		display: flex;
