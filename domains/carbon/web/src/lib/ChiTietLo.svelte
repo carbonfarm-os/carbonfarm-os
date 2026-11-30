@@ -363,8 +363,11 @@
 
 				{#if k.phaHe}
 					{@const ph = k.phaHe as Record<string, any>}
-					<div class="khung-pha-he">
-						<span class="nhan-nho">Đối chứng phả hệ vệ tinh & tham số IPCC</span>
+					<details class="khung-pha-he-details">
+						<summary class="summary-pha-he">
+							<span>Chứng chỉ phả hệ vệ tinh & thông số kỹ thuật (Dolt/IPCC)</span>
+							<small>Bấm để xem SHA-256</small>
+						</summary>
 						<dl class="luoi-pha-he">
 							<div>
 								<dt>Mã cảnh nguồn</dt>
@@ -387,11 +390,11 @@
 								</div>
 							{/if}
 						</dl>
-						<details>
+						<details class="json-kiem-toan">
 							<summary>Xem bản ghi phả hệ gốc (JSON kiểm toán)</summary>
 							<pre><code>{JSON.stringify(k.phaHe, null, 2)}</code></pre>
 						</details>
-					</div>
+					</details>
 				{/if}
 			{/if}
 		</article>
@@ -532,13 +535,29 @@
 		padding: 0 14px;
 	}
 
-	.khung-pha-he {
+	.khung-pha-he-details {
 		display: grid;
 		gap: 8px;
 		padding: 12px 14px;
 		border: 1px solid var(--ke);
 		border-radius: 14px;
 		background: var(--nen-mem);
+	}
+	.summary-pha-he {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--teal-dam);
+		font-size: 0.85rem;
+	}
+	.summary-pha-he small {
+		color: var(--mo);
+		font-size: 0.75rem;
+	}
+	.json-kiem-toan {
+		margin-top: 6px;
 	}
 	.luoi-pha-he {
 		display: grid;

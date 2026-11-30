@@ -267,7 +267,14 @@
 								<div class="thong-tin-bam">
 									<div>
 										<span>Commit Dolt</span>
-										<a href="?q={b.commit}" onclick={(e) => { e.preventDefault(); q = b.commit; tra(); }}><code>{b.commit}</code></a>
+										<div class="commit-kem-nut">
+											<a href="?q={b.commit}" title={b.commit} onclick={(e) => { e.preventDefault(); q = b.commit; tra(); }}>
+												<code>{b.commit.slice(0, 14)}…</code>
+											</a>
+											<button type="button" class="nut-chep-mini" title="Chép mã commit" onclick={() => saoChep(b.commit)}>
+												{daChep === b.commit ? '✓' : '⧉'}
+											</button>
+										</div>
 									</div>
 									<div>
 										<span>Thời điểm ghi sổ</span>
@@ -540,6 +547,26 @@
 		border-top: 1px solid var(--ke);
 		border-bottom: 1px solid var(--ke);
 		font-size: 0.8125rem;
+	}
+	.commit-kem-nut {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.nut-chep-mini {
+		padding: 2px 7px;
+		border: 1px solid var(--ke);
+		border-radius: 6px;
+		background: var(--tam);
+		color: var(--teal-dam);
+		font-size: 0.75rem;
+		font-weight: 700;
+		cursor: pointer;
+		line-height: 1;
+	}
+	.nut-chep-mini:hover {
+		background: var(--teal-nhat);
+		border-color: var(--teal-vien);
 	}
 	.thong-tin-bam > div {
 		display: grid;

@@ -388,15 +388,18 @@
 				</div>
 				<h1>Green Campus —<br /><span class="nhan-xanh">Hộ chiếu hành động xanh</span></h1>
 				<p class="mo-ta">
-					Miền mở rộng chạy trên cùng hạ tầng DX-OS. Toàn bộ dữ liệu nằm độc lập trong schema <code>campus</code>,
-					<strong>tách biệt với Farm MRV, không quy đổi tín chỉ và không khấu trừ Scope 1/2</strong>.
+					Ghi nhận việc giảm phát thải đi lại hàng ngày của sinh viên và cán bộ, tích lũy điểm xanh đổi quyền lợi học đường.
+					Dữ liệu độc lập trong schema <code>campus</code>, <strong>tách biệt hoàn toàn với tín chỉ thương mại Farm MRV</strong>.
 				</p>
-				<div class="dai-pill">
-					<span>Keycloak SSO</span>
-					<span>PostGraphile GraphQL</span>
-					<span>PostgreSQL FORCE RLS</span>
-					<span>Prefect Workflow</span>
-				</div>
+				<details class="chi-tiet-ha-tang">
+					<summary>Kiến trúc kỹ thuật nền tảng (Audit & Open-Core)</summary>
+					<div class="dai-pill">
+						<span>Keycloak SSO (OIDC PKCE)</span>
+						<span>PostGraphile v5 GraphQL</span>
+						<span>PostgreSQL FORCE RLS</span>
+						<span>Prefect 3 Workflow</span>
+					</div>
+				</details>
 			</div>
 
 			<aside class="the-ho-chieu" aria-label="Thẻ Hộ chiếu Xanh">
@@ -405,23 +408,26 @@
 						<span class="hc-eyebrow">{vaiTro ? `HỘ CHIẾU XANH · ${vaiTro.ho_ten.toLocaleUpperCase('vi')}` : 'GREEN CAMPUS PASSPORT'}</span>
 						<strong>{vaiTro ? vaiTro.ten_don_vi : 'Mô hình Hộ chiếu Xanh · ĐH Duy Tân'}</strong>
 					</div>
-					<span class="hc-badge">{vaiTro ? vaiTro.ma_don_vi : 'SCHEMA: CAMPUS'}</span>
+					<div class="hc-huy-hieu-hang">
+						<span class="hang-sao">★</span>
+						<span>{vaiTro && (hoChieu?.tong_diem_xanh ?? 0) >= 50 ? 'Hạng Vàng' : vaiTro && (hoChieu?.tong_diem_xanh ?? 0) >= 20 ? 'Hạng Bạc' : 'Hạng Đồng'}</span>
+					</div>
 				</div>
 
 				<div class="hc-so">
-					<div>
-						<span>Điểm xanh (độc lập CO₂e)</span>
+					<div class="so-diem-noi-bat">
+						<span>Điểm xanh tích lũy</span>
 						<strong>{vaiTro ? (hoChieu?.tong_diem_xanh ?? 0) : '+10'} <small>điểm</small></strong>
 					</div>
 					<div>
-						<span>Ước tính đã duyệt</span>
+						<span>CO₂ tránh phát thải</span>
 						<strong>{vaiTro ? dinhDangSo(tongHop?.tong_avoided_kg, 2) : '+0,50'} <small>kgCO₂e</small></strong>
 					</div>
 				</div>
 
 				<div class="hc-cong-thuc">
 					<code>avoided_kg = km × (baseline − actual)</code>
-					<span>Giữ giá trị âm · Thiếu baseline để trống · Chỉ tính hồ sơ đã duyệt</span>
+					<span>Tự động tính theo quãng đường thực tế · +10 điểm cho mỗi hành động được duyệt</span>
 				</div>
 			</aside>
 		</section>
@@ -844,7 +850,19 @@
 	h1 { margin: 0 0 12px; font: 700 clamp(1.7rem, 3.2vw, 2.45rem) var(--serif); line-height: 1.12; color: var(--muc); }
 	.nhan-xanh { color: var(--teal); }
 	.mo-ta { margin: 0 0 16px; color: var(--mo); line-height: 1.6; max-width: 60ch; }
-	.dai-pill { display: flex; flex-wrap: wrap; gap: 8px; }
+	.chi-tiet-ha-tang {
+		margin-top: 8px;
+		font-size: 0.82rem;
+		color: var(--mo);
+	}
+	.chi-tiet-ha-tang summary {
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--teal);
+		padding: 4px 0;
+	}
+	.chi-tiet-ha-tang summary:hover { text-decoration: underline; }
+	.dai-pill { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 	.dai-pill span {
 		padding: 4px 11px;
 		border-radius: 999px;
@@ -882,6 +900,20 @@
 	.hc-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 	.hc-eyebrow { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; color: #a7f3d0; margin-bottom: 4px; }
 	.hc-dau strong { font-size: 1rem; color: #fff; }
+	.hc-huy-hieu-hang {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px 10px;
+		border-radius: 999px;
+		background: linear-gradient(135deg, #f59e0b, #d97706);
+		color: #fff;
+		font-size: 0.75rem;
+		font-weight: 700;
+		box-shadow: 0 2px 6px rgb(217 119 6 / 0.4);
+		white-space: nowrap;
+	}
+	.hang-sao { color: #fef3c7; font-size: 0.85rem; }
 	.hc-badge {
 		padding: 3px 9px;
 		border-radius: 999px;
@@ -901,6 +933,7 @@
 	}
 	.hc-so span { display: block; font-size: 0.76rem; color: #bbf7d0; margin-bottom: 4px; }
 	.hc-so strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; color: #fff; }
+	.so-diem-noi-bat strong { font-size: 1.85rem; color: #fef08a; }
 	.hc-so small { font-size: 0.8rem; font-weight: 500; color: #d1fae5; }
 	.hc-cong-thuc { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: #d1fae5; }
 	.hc-cong-thuc code { color: #fef3c7; background: rgb(0 0 0 / 0.22); padding: 4px 8px; border-radius: 6px; width: fit-content; }

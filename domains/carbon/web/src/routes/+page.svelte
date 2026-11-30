@@ -69,6 +69,7 @@
 	let tenHtx = $state('');
 	let daTai = $state(false);
 	let timLo = $state('');
+	let thuGonCotTrai = $state(false);
 	let oTim = $state<HTMLInputElement>();
 	let tabBang = $state<'vi' | 'xa-vien' | 'bao-cao'>('vi');
 	let tqSoCai = $state<{
@@ -332,9 +333,23 @@
 {#if !nd}
 	<TrangGioiThieu />
 {:else}
-	<div class="ung-dung">
+	<div class="ung-dung" class:thu-gon-cot={thuGonCotTrai}>
 		<header class="thanh-tren">
 			<div class="thuong-hieu">
+				<button
+					type="button"
+					class="nut-thu-gon"
+					aria-label={thuGonCotTrai ? 'Mở rộng danh mục lô' : 'Thu gọn danh mục lô (mở rộng bản đồ)'}
+					title={thuGonCotTrai ? 'Mở rộng danh mục' : 'Thu gọn danh mục'}
+					onclick={() => {
+						thuGonCotTrai = !thuGonCotTrai;
+						setTimeout(() => banDo?.resize(), 160);
+					}}
+				>
+					<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+						<path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round"/>
+					</svg>
+				</button>
 				<a class="ten" href="/">
 					<img class="logo-anh" src="/nen/logo-transparent.png" alt="Logo CarbonFarm OS" width="34" height="34" />
 					<span>CarbonFarm OS</span>
@@ -706,6 +721,31 @@
 		background: var(--giay);
 		font-family: var(--sans);
 		font-size: 0.9375rem;
+		transition: grid-template-columns 0.18s var(--de);
+	}
+	.ung-dung.thu-gon-cot {
+		grid-template-columns: 0px minmax(0, 1fr);
+	}
+	.ung-dung.thu-gon-cot .ben {
+		display: none;
+	}
+	.nut-thu-gon {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		padding: 0;
+		border: 1px solid var(--ke);
+		border-radius: 8px;
+		background: transparent;
+		color: var(--than);
+		cursor: pointer;
+		margin-right: 2px;
+	}
+	.nut-thu-gon:hover {
+		background: var(--nen-mem);
+		border-color: var(--teal-vien);
+		color: var(--teal-dam);
 	}
 
 	/* Thanh trên */
