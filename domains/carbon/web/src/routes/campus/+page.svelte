@@ -30,7 +30,7 @@
 		rowId: string;
 		ma: string;
 		ten: string;
-		heSoKgCo2eKm: string;
+		heSoKgCo2EKm: string;
 		donViDo: string;
 		phienBan: string;
 		nguon: string;
@@ -99,7 +99,7 @@
 		campusTongHopDonVi
 		campusHoChieuCuaToi
 		allCampusChienDiches { nodes { rowId ma ten moTa tuNgay denNgay trangThai } }
-		allCampusHeSoPhatThais { nodes { rowId ma ten heSoKgCo2eKm donViDo phienBan nguon laFixture } }
+		allCampusHeSoPhatThais { nodes { rowId ma ten heSoKgCo2EKm donViDo phienBan nguon laFixture } }
 		allCampusHoatDongs {
 			nodes {
 				rowId chienDichId nguoiGuiTen ngayThucHien phuongTienThucTe phuongTienThayThe
@@ -188,7 +188,7 @@
 		}
 		const tt = hsMap[form.phuongTienThayThe];
 		if (!tt) return { hopLe: false, kieu: 'loi' as const, giaTri: null as number | null, lyDo: 'Chọn phương tiện thay thế hợp lệ.' };
-		const val = Math.round(km * (Number(tt.heSoKgCo2eKm) - Number(thuc.heSoKgCo2eKm)) * 10000) / 10000;
+		const val = Math.round(km * (Number(tt.heSoKgCo2EKm) - Number(thuc.heSoKgCo2EKm)) * 10000) / 10000;
 		return { hopLe: true, kieu: val < 0 ? ('am' as const) : ('duong' as const), giaTri: val, lyDo: '' };
 	});
 
@@ -521,7 +521,7 @@
 											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 										<strong>{h.ten}</strong>
-										<small>{Number(h.heSoKgCo2eKm).toFixed(2)} kg/km</small>
+										<small>{Number(h.heSoKgCo2EKm).toFixed(2)} kg/km</small>
 									</button>
 								{/each}
 							</div>
@@ -554,7 +554,7 @@
 											<path d={bieuTuongPhuongTien(h.ma)} stroke-linecap="round" stroke-linejoin="round" />
 										</svg>
 										<strong>{h.ten}</strong>
-										<small>{Number(h.heSoKgCo2eKm).toFixed(2)} kg/km</small>
+										<small>{Number(h.heSoKgCo2EKm).toFixed(2)} kg/km</small>
 									</button>
 								{/each}
 							</div>
