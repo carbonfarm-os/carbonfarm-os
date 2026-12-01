@@ -23,6 +23,12 @@ export const NEN = {
 	ghiNguon: 'Ảnh nền: Sentinel-2, 14/04/2026 – chứa dữ liệu Copernicus Sentinel đã qua xử lý'
 };
 
+/** Giới hạn kéo/thu nhỏ khớp vùng ảnh Sentinel-2 [[tây, nam], [đông, bắc]] để không lộ nền trống. */
+export const GIOI_HAN_NEN: [[number, number], [number, number]] = [
+	[104.735, 8.595],
+	[104.835, 8.675]
+];
+
 export function kieuBanDo(): StyleSpecification {
 	return {
 		version: 8,
@@ -30,7 +36,7 @@ export function kieuBanDo(): StyleSpecification {
 			nen: { type: 'image', url: NEN.url, coordinates: NEN.toaDo }
 		},
 		layers: [
-			{ id: 'giay', type: 'background', paint: { 'background-color': '#dfe3e1' } },
+			{ id: 'giay', type: 'background', paint: { 'background-color': '#142920' } },
 			{ id: 'nen', type: 'raster', source: 'nen', paint: { 'raster-fade-duration': 0 } }
 		]
 	};

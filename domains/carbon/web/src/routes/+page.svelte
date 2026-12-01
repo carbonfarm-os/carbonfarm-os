@@ -3,9 +3,18 @@
 <script lang="ts">
 	import 'maplibre-gl/dist/maplibre-gl.css';
 	import { onMount } from 'svelte';
-	import { LngLatBounds, Map as BanDo, Marker, NavigationControl, ScaleControl, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl';
+	import {
+		FullscreenControl,
+		LngLatBounds,
+		Map as BanDo,
+		Marker,
+		NavigationControl,
+		ScaleControl,
+		type GeoJSONSource,
+		type MapMouseEvent
+	} from 'maplibre-gl';
 	import { dangXuat, nguoiDung, tokenHienTai } from '#lib/dang-nhap.ts';
-	import { kieuBanDo, NEN, tam, themLopLo } from '#lib/ban-do.ts';
+	import { GIOI_HAN_NEN, kieuBanDo, NEN, tam, themLopLo } from '#lib/ban-do.ts';
 	import TrangGioiThieu from '#lib/TrangGioiThieu.svelte';
 	import { goiGraphql, LoiNghiepVu } from '#lib/graphql.ts';
 	import { dienTichHa } from '#lib/dien-tich.ts';
@@ -66,6 +75,7 @@
 	let vi = $state<KhoiTinChi[]>([]);
 	let loChon = $state<Lo | null>(null);
 	let lopNdvi = $state<string | null>(null);
+	let cogLoChon = $state<string | null>(null);
 	let tenHtx = $state('');
 	let daTai = $state(false);
 	let timLo = $state('');
@@ -120,7 +130,7 @@
 		nhanLo = banDo
 			? lo.map((l) => {
 					const el = document.createElement('div');
-					el.className = 'nhan-lo' + (l.rowId === loChon?.rowId ? ' chon' : '');
+					el.className = 'nhan-lo' + (l.rowId === loChon?.rowId ? ' chon' : loChon ? ' mo-nhat' : '');
 					el.append(l.ten);
 					const ha = document.createElement('small');
 					ha.textContent = `${Number(l.dienTichHa).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ha`;
@@ -165,8 +175,10 @@
 				loChon = capNhat;
 			}
 			loiTai = '';
+			const lanDau = !daTai;
 			daTai = true;
 			veLai();
+			if (lanDau && !loChon && !dangVe) veTongQuanBanDo();
 			fetch('/kiem-chung/api/tong-quan')
 				.then((r) => (r.ok ? r.json() : null))
 				.then((j) => {
@@ -178,15 +190,27 @@
 		}
 	}
 
+	function veTongQuanBanDo() {
+		if (!banDo) return;
+		if (lo.length) {
+			const b = new LngLatBounds();
+			for (const l of lo) for (const d of l.ranhGioi.coordinates[0]) b.extend(d);
+			banDo.fitBounds(b, { padding: 72, maxZoom: 13.6 });
+		} else {
+			banDo.fitBounds(GIOI_HAN_NEN, { padding: 0 });
+		}
+	}
+
 	function chonLo(l: Lo) {
 		dangVe = false;
 		dinh = [];
 		loChon = l;
+		cogLoChon = null;
 		xemLop(null);
 		veLai();
 		const b = new LngLatBounds();
 		for (const d of l.ranhGioi.coordinates[0]) b.extend(d);
-		banDo?.fitBounds(b, { padding: 80, maxZoom: 15 });
+		banDo?.fitBounds(b, { padding: 96, maxZoom: 13.6 });
 		if (matchMedia('(max-width: 900px)').matches) khungBanDo?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
 
@@ -194,8 +218,10 @@
 		dangVe = false;
 		dinh = [];
 		loChon = null;
+		cogLoChon = null;
 		xemLop(null);
 		veLai();
+		veTongQuanBanDo();
 	}
 
 	/** Lớp NDVI (COG trong S3 nền tảng) qua TiTiler /tiles; thang màu đỏ–vàng–xanh, NDVI 0 → 1. */
@@ -265,7 +291,9 @@
 		banDo = new BanDo({
 			container: khungBanDo,
 			style: kieuBanDo(),
-			bounds: NEN.toaDo[0].concat(NEN.toaDo[2]) as [number, number, number, number],
+			bounds: GIOI_HAN_NEN,
+			maxBounds: GIOI_HAN_NEN,
+			minZoom: 12.6,
 			attributionControl: { compact: true, customAttribution: NEN.ghiNguon },
 			dragRotate: false,
 			transformRequest: (url) =>
@@ -273,6 +301,7 @@
 					? { url, headers: { Authorization: `Bearer ${token.access_token}` } }
 					: { url }
 		});
+		banDo.addControl(new FullscreenControl(), 'top-right');
 		banDo.addControl(new NavigationControl({ showCompass: false }), 'top-right');
 		banDo.addControl(new ScaleControl({ unit: 'metric', maxWidth: 140 }), 'bottom-left');
 		banDo.on('load', () => {
@@ -444,11 +473,26 @@
 					<span>Sentinel-2 L2A · 14/04/2026 · Mũi Cà Mau (10 m)</span>
 					{#if lopNdvi}
 						<span class="chu-thich-ndvi">
-							<b>Lớp NDVI đang bật:</b>
+							<b>Lớp NDVI:</b>
 							<i class="thang-ndvi" aria-hidden="true"></i>
 							<span>0,0 → 1,0</span>
 						</span>
 					{/if}
+				</div>
+				<div class="cong-cu-map">
+					{#if cogLoChon}
+						<button
+							type="button"
+							class="nut-map"
+							class:bat={lopNdvi === cogLoChon}
+							onclick={() => xemLop(lopNdvi === cogLoChon ? null : cogLoChon)}
+						>
+							{lopNdvi === cogLoChon ? 'Ẩn NDVI' : 'Bật lớp NDVI'}
+						</button>
+					{/if}
+					<button type="button" class="nut-map" onclick={loChon || dangVe ? boChon : veTongQuanBanDo}>
+						Về tổng quan
+					</button>
 				</div>
 				{#if dangVe}
 					<div class="goi-y-ve">
@@ -477,6 +521,7 @@
 						{laCanBo}
 						lopDangXem={lopNdvi}
 						onXemLop={xemLop}
+						onCoCog={(c) => (cogLoChon = c)}
 						onThayDoi={taiDuLieu}
 						onDong={boChon}
 					/>
@@ -920,8 +965,8 @@
 	.ben {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
-		padding: 16px;
+		gap: 12px;
+		padding: 16px 0 16px 16px;
 		overflow-y: auto;
 	}
 	.ben-dau {
@@ -929,7 +974,7 @@
 		justify-content: space-between;
 		align-items: center;
 		gap: 8px;
-		padding: 0 4px;
+		padding: 0;
 	}
 	.nhom {
 		margin: 0;
@@ -955,9 +1000,9 @@
 		display: grid;
 		gap: 4px;
 		width: 100%;
-		padding: 12px 14px;
+		padding: 10px 12px;
 		border: 1px solid var(--ke);
-		border-radius: 14px;
+		border-radius: 12px;
 		background: #ffffff;
 		color: var(--muc);
 		font: inherit;
@@ -988,6 +1033,11 @@
 		align-items: center;
 		gap: 6px;
 		font-weight: 600;
+		font-size: 0.875rem;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.icon-lo {
 		color: var(--teal);
@@ -995,9 +1045,11 @@
 	}
 	.so {
 		color: var(--teal);
-		font-size: 0.875rem;
+		font-size: 0.84rem;
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		flex-shrink: 0;
 	}
 	.the-lo-duoi {
 		display: flex;
@@ -1085,8 +1137,8 @@
 	.to {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 440px;
-		gap: 14px;
-		padding: 14px 16px 16px 0;
+		gap: 16px;
+		padding: 16px;
 		min-height: 0;
 	}
 	.khung-ban-do {
@@ -1094,9 +1146,39 @@
 		min-height: 0;
 		overflow: hidden;
 		border: 1px solid var(--ke);
-		border-radius: 22px;
-		background: #1b382c;
+		border-radius: 18px;
+		background: #142920;
 		box-shadow: var(--bong);
+	}
+	.cong-cu-map {
+		position: absolute;
+		right: 12px;
+		bottom: 12px;
+		z-index: 4;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.nut-map {
+		height: 32px;
+		padding: 0 12px;
+		border: 1px solid rgb(255 255 255 / 0.28);
+		border-radius: 999px;
+		background: rgb(20 38 32 / 0.84);
+		backdrop-filter: blur(8px);
+		color: #f4f9f6;
+		font: 600 0.78rem var(--sans);
+		cursor: pointer;
+		transition: background-color 0.15s var(--de), border-color 0.15s var(--de);
+	}
+	.nut-map:hover {
+		background: rgb(11 99 81 / 0.92);
+		border-color: #a7f3d0;
+	}
+	.nut-map.bat {
+		background: var(--teal);
+		border-color: #a7f3d0;
+		color: #ffffff;
 	}
 	.ban-do {
 		position: absolute;
@@ -1197,16 +1279,19 @@
 		border-color: #a7f3d0;
 		background: var(--teal);
 	}
+	:global(.nhan-lo.mo-nhat) {
+		opacity: 0.68;
+	}
 
 	/* Bảng chi tiết bên phải */
 	.bang {
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 20px 22px;
+		padding: 20px;
 		overflow-y: auto;
 		border: 1px solid var(--ke);
-		border-radius: 22px;
+		border-radius: 18px;
 		background: #fff;
 		box-shadow: var(--bong);
 	}
@@ -1320,13 +1405,17 @@
 	}
 
 	.thanh-tab {
+		position: sticky;
+		top: -20px;
+		z-index: 6;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 6px;
 		padding: 4px;
 		border: 1px solid var(--ke);
-		border-radius: 14px;
+		border-radius: 12px;
 		background: var(--giay);
+		box-shadow: 0 4px 10px -6px rgb(10 31 25 / 0.14);
 	}
 	.nut-tab {
 		min-height: 36px;

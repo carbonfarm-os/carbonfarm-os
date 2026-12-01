@@ -10,7 +10,7 @@
 	import { onMount } from 'svelte';
 	import { LngLatBounds, Map as BanDo, ScaleControl } from 'maplibre-gl';
 	import { batDauDangNhap } from './dang-nhap.ts';
-	import { kieuBanDo, NEN, themLopLo } from './ban-do.ts';
+	import { GIOI_HAN_NEN, kieuBanDo, NEN, themLopLo } from './ban-do.ts';
 	import ThanhDieuHuong from './ThanhDieuHuong.svelte';
 
 	type Polygon = { type: 'Polygon'; coordinates: [number, number][][] };
@@ -65,7 +65,7 @@
 		if (dinh.length) {
 			const khung = new LngLatBounds();
 			for (const p of dinh) khung.extend(p);
-			b.fitBounds(khung, { padding: 72, maxZoom: 14.5, duration: 0 });
+			b.fitBounds(khung, { padding: 72, maxZoom: 13.6, duration: 0 });
 		}
 	}
 
@@ -74,7 +74,9 @@
 			banDo = new BanDo({
 				container: khungBanDo,
 				style: kieuBanDo(),
-				bounds: NEN.toaDo[0].concat(NEN.toaDo[2]) as [number, number, number, number],
+				bounds: GIOI_HAN_NEN,
+				maxBounds: GIOI_HAN_NEN,
+				minZoom: 12.6,
 				attributionControl: { compact: true, customAttribution: NEN.ghiNguon },
 				interactive: false
 			});
