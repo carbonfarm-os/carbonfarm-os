@@ -343,7 +343,7 @@
 	.sl {
 		display: inline-grid;
 		place-items: center;
-		min-width: 42px;
+		min-width: 50px;
 		height: 36px;
 		padding: 0 10px;
 		border-radius: 10px;
@@ -351,6 +351,8 @@
 		color: #fff;
 		font: 700 1rem var(--sans);
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		flex-shrink: 0;
 	}
 	code {
 		font-size: 0.85em;

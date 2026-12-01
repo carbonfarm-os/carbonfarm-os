@@ -195,7 +195,7 @@
 		if (lo.length) {
 			const b = new LngLatBounds();
 			for (const l of lo) for (const d of l.ranhGioi.coordinates[0]) b.extend(d);
-			banDo.fitBounds(b, { padding: 72, maxZoom: 13.6 });
+			banDo.fitBounds(b, { padding: { top: 88, bottom: 72, left: 104, right: 104 }, maxZoom: 13.3 });
 		} else {
 			banDo.fitBounds(GIOI_HAN_NEN, { padding: 0 });
 		}
@@ -233,10 +233,18 @@
 		if (b.getSource('ndvi')) b.removeSource('ndvi');
 		if (!cog) return;
 		const q = new URLSearchParams({ url: cog, rescale: '0,1', colormap_name: 'rdylgn' });
+		const bounds = loChon
+			? (() => {
+					const g = new LngLatBounds();
+					for (const d of loChon.ranhGioi.coordinates[0]) g.extend(d);
+					return [g.getWest(), g.getSouth(), g.getEast(), g.getNorth()] as [number, number, number, number];
+				})()
+			: undefined;
 		b.addSource('ndvi', {
 			type: 'raster',
 			tiles: [`${location.origin}/tiles/cog/tiles/WebMercatorQuad/{z}/{x}/{y}.png?${q}`],
 			tileSize: 256,
+			...(bounds ? { bounds } : {}),
 			attribution: 'Chứa dữ liệu Copernicus Sentinel đã qua xử lý'
 		});
 		b.addLayer({ id: 'ndvi', type: 'raster', source: 'ndvi', paint: { 'raster-opacity': 0.85 } }, 'lo-nen');
@@ -769,10 +777,13 @@
 		transition: grid-template-columns 0.18s var(--de);
 	}
 	.ung-dung.thu-gon-cot {
-		grid-template-columns: 0px minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.ung-dung.thu-gon-cot .ben {
 		display: none;
+	}
+	.to {
+		min-width: 0;
 	}
 	.nut-thu-gon {
 		display: grid;
@@ -1152,8 +1163,8 @@
 	}
 	.cong-cu-map {
 		position: absolute;
-		right: 12px;
-		bottom: 12px;
+		right: 10px;
+		bottom: 40px;
 		z-index: 4;
 		display: flex;
 		align-items: center;
@@ -1333,7 +1344,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		padding: 12px 14px;
+		padding: 12px;
 		border: 1px solid var(--ke-mem);
 		border-radius: 12px;
 		background: var(--nen-mem);
@@ -1356,11 +1367,12 @@
 	.kpi-icon {
 		color: var(--teal);
 		opacity: 0.8;
+		flex-shrink: 0;
 	}
 	.o-kpi dd {
 		margin: 0;
 		color: var(--muc);
-		font: 700 1.25rem/1.2 var(--sans);
+		font: 700 1.125rem/1.2 var(--sans);
 		font-variant-numeric: tabular-nums;
 	}
 	.dd-tin-chi {
