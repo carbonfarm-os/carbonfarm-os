@@ -768,7 +768,7 @@
 <style>
 	.ung-dung {
 		display: grid;
-		grid-template-columns: 288px minmax(0, 1fr);
+		grid-template-columns: 268px minmax(0, 1fr);
 		grid-template-rows: 68px minmax(0, 1fr);
 		height: 100dvh;
 		background: var(--giay);
@@ -1147,7 +1147,7 @@
 	/* Khu vực chính: Bản đồ + Bảng chi tiết */
 	.to {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 440px;
+		grid-template-columns: minmax(0, 1fr) 420px;
 		gap: 16px;
 		padding: 16px;
 		min-height: 0;
@@ -1164,7 +1164,7 @@
 	.cong-cu-map {
 		position: absolute;
 		right: 10px;
-		bottom: 40px;
+		bottom: 52px;
 		z-index: 4;
 		display: flex;
 		align-items: center;
