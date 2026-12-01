@@ -47,6 +47,26 @@
 	let dangTai = $state(true);
 	let dangGui = $state(false);
 	let hen: ReturnType<typeof setTimeout> | undefined;
+	let daChep = $state('');
+
+	async function saoChep(ma: string) {
+		try {
+			await navigator.clipboard.writeText(ma);
+			daChep = ma;
+			setTimeout(() => {
+				if (daChep === ma) daChep = '';
+			}, 2000);
+		} catch {
+			// Bỏ qua nếu trình duyệt chặn clipboard
+		}
+	}
+
+	function tomTatLoi(s: string): string {
+		if (s.includes('Registry 404') || s.includes('mã số thuế')) {
+			return 'Không tìm thấy tài khoản đối tác tương ứng trên Registry mô phỏng.';
+		}
+		return 'Giao dịch chưa thể hoàn tất ở bước xử lý tự động.';
+	}
 
 	const tong = $derived(vi.reduce((t, k) => t + k.soLuong, 0));
 	const maTin = $derived(vi[0]?.maTrongNuoc ?? '');
@@ -139,9 +159,12 @@
 						<span class="sl">{k.soLuong}</span>
 						<div>
 							<strong>Dải sê-ri đang nắm giữ</strong>
-							<p>
+							<p class="hang-seri">
 								<a href="/kiem-chung?q={k.seriTu}"><code>{k.seriTu}</code></a> →
 								<code>{k.seriDen.slice(-10)}</code>
+								<button type="button" class="nut-chep-mini" title="Chép sê-ri đầu" onclick={() => saoChep(k.seriTu)}>
+									{daChep === k.seriTu ? '✓' : '⧉'}
+								</button>
 							</p>
 						</div>
 					</div>
@@ -215,11 +238,24 @@
 						2. Cán bộ thứ hai {l.trangThai === 'hoan_tat' ? 'đã duyệt ✓' : l.trangThai === 'tu_choi' ? 'từ chối' : 'chờ duyệt'}
 					</span>
 				</div>
-				{#if l.lyDoLoi}<p class="loi">{l.lyDoLoi}</p>{/if}
+				{#if l.lyDoLoi}
+					<div class="loi-lenh">
+						<p class="loi">{tomTatLoi(l.lyDoLoi)}</p>
+						<details class="chi-tiet-loi">
+							<summary>Chi tiết kỹ thuật</summary>
+							<code>{l.lyDoLoi}</code>
+						</details>
+					</div>
+				{/if}
 				{#if l.ghiChuDuyet}<p class="phu">Ghi chú duyệt: {l.ghiChuDuyet}</p>{/if}
 				{#if l.doltCommit}
-					<p class="phu">
-						Cam kết sổ cái: <a href="/kiem-chung?q={l.doltCommit}"><code>{l.doltCommit.slice(0, 12)}…</code></a>
+					{@const maCommit = l.doltCommit}
+					<p class="phu hang-commit">
+						Cam kết sổ cái:
+						<a href="/kiem-chung?q={maCommit}" title={maCommit}><code>{maCommit.slice(0, 12)}…</code></a>
+						<button type="button" class="nut-chep-mini" title="Chép mã commit" onclick={() => saoChep(maCommit)}>
+							{daChep === maCommit ? '✓' : '⧉'}
+						</button>
 					</p>
 				{/if}
 				{#if laCanBo && l.trangThai === 'cho_duyet' && !l.doToiTao}
@@ -471,5 +507,47 @@
 		background: var(--xau-nen);
 		color: var(--xau);
 		border-color: var(--xau-vien);
+	}
+	.hang-seri,
+	.hang-commit {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+	.nut-chep-mini {
+		padding: 2px 7px;
+		border: 1px solid var(--ke);
+		border-radius: 6px;
+		background: #fff;
+		color: var(--teal-dam);
+		font-size: 0.72rem;
+		font-weight: 700;
+		cursor: pointer;
+		line-height: 1;
+	}
+	.nut-chep-mini:hover {
+		background: var(--teal-nhat);
+		border-color: var(--teal-vien);
+	}
+	.loi-lenh {
+		display: grid;
+		gap: 4px;
+	}
+	.chi-tiet-loi summary {
+		color: var(--mo);
+		font-size: 0.75rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.chi-tiet-loi code {
+		display: block;
+		margin-top: 4px;
+		padding: 8px 10px;
+		border-radius: 8px;
+		background: var(--giay);
+		color: var(--than);
+		font-size: 0.75rem;
+		overflow-wrap: anywhere;
 	}
 </style>

@@ -49,6 +49,7 @@
 		laCanBo,
 		lopDangXem,
 		onXemLop,
+		onCoCog,
 		onThayDoi,
 		onDong
 	}: {
@@ -57,9 +58,23 @@
 		laCanBo: boolean;
 		lopDangXem: string | null;
 		onXemLop: (cog: string | null) => void;
+		onCoCog?: (cog: string | null) => void;
 		onThayDoi: () => void;
 		onDong: () => void;
 	} = $props();
+
+	let daChep = $state('');
+	async function saoChep(ma: string) {
+		try {
+			await navigator.clipboard.writeText(ma);
+			daChep = ma;
+			setTimeout(() => {
+				if (daChep === ma) daChep = '';
+			}, 2000);
+		} catch {
+			// Bỏ qua nếu trình duyệt chặn clipboard
+		}
+	}
 
 	const TRANG_THAI: Record<string, string> = {
 		cho_chay: 'Đang xếp hàng',
@@ -127,6 +142,7 @@
 		try {
 			const d = await goiGraphql<{ allCarbonKetQuaMrvs: { nodes: KetQua[] } }>(token, TRUY_VAN, { lo: lo.rowId });
 			ketQua = d.allCarbonKetQuaMrvs.nodes.sort((a, b) => b.kyTu.localeCompare(a.kyTu));
+			onCoCog?.(ketQua.find((k) => k.cogHref)?.cogHref ?? null);
 		} catch (e) {
 			loi = { thongBao: (e as Error).message };
 		} finally {
@@ -302,9 +318,15 @@
 						<dd>{TEN_PHUONG_PHAP[k.phuongPhap ?? ''] ?? k.phuongPhap}</dd>
 					</div>
 					{#if k.doltCommit}
+						{@const maCommit = k.doltCommit}
 						<div class="toan-hang">
 							<dt>Cam kết sổ cái Dolt</dt>
-							<dd><a href="/kiem-chung?q={k.doltCommit}"><code>{k.doltCommit}</code></a></dd>
+							<dd class="commit-hang">
+								<a href="/kiem-chung?q={maCommit}" title={maCommit}><code>{maCommit.slice(0, 12)}…</code></a>
+								<button type="button" class="nut-chep-mini" title="Chép mã commit" onclick={() => saoChep(maCommit)}>
+									{daChep === maCommit ? '✓' : '⧉'}
+								</button>
+							</dd>
 						</div>
 					{/if}
 					{#if k.ghiChuDuyet}
@@ -324,7 +346,7 @@
 					<div class="cap">
 						{#if cap.trangThai === 'da_cap'}
 							<div class="cap-dau">
-								<span class="nhan tot">Đã cấp {cap.soLuong} tín chỉ</span>
+								<span class="nhan tot">Đã cấp {cap.soLuong} tín chỉ (Simulation)</span>
 								{#if cap.doltCommit}
 									<a class="chu-nho" href="/kiem-chung?q={cap.doltCommit}">Xem commit cấp</a>
 								{/if}
@@ -332,6 +354,9 @@
 							<p>
 								Dải sê-ri: <a href="/kiem-chung?q={cap.seriTu}"><code>{cap.seriTu}</code></a> đến
 								<code>{cap.seriDen?.slice(-10)}</code>
+							</p>
+							<p class="ghi-chu-cap">
+								Quy đổi từ {so(k.co2ETan, 2)} t CO₂e ước tính (làm tròn xuống phần nguyên theo tỷ lệ 1 tín chỉ = 1 t CO₂e).
 							</p>
 						{:else if cap.trangThai === 'cho_dang_ky'}
 							<p>Đang đăng ký <b>{cap.soLuong} tín chỉ</b> với Registry…</p>
@@ -801,5 +826,31 @@
 		background: var(--xau-nen);
 		color: var(--xau);
 		border-color: var(--xau-vien);
+	}
+	.commit-hang {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
+	.nut-chep-mini {
+		padding: 2px 7px;
+		border: 1px solid var(--ke);
+		border-radius: 6px;
+		background: #fff;
+		color: var(--teal-dam);
+		font-size: 0.72rem;
+		font-weight: 700;
+		cursor: pointer;
+		line-height: 1;
+	}
+	.nut-chep-mini:hover {
+		background: var(--teal-nhat);
+		border-color: var(--teal-vien);
+	}
+	.ghi-chu-cap {
+		margin-top: 4px;
+		color: var(--mo);
+		font-size: 0.75rem;
+		line-height: 1.4;
 	}
 </style>
