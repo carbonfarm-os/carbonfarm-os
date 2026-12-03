@@ -14,7 +14,7 @@
 		type MapMouseEvent
 	} from 'maplibre-gl';
 	import { dangXuat, nguoiDung, tokenHienTai } from '#lib/dang-nhap.ts';
-	import { GIOI_HAN_NEN, kieuBanDo, NEN, tam, themLopLo } from '#lib/ban-do.ts';
+	import { datCheDoNen, GIOI_HAN_NEN, GIOI_HAN_VN, kieuBanDo, NEN, tam, themLopLo, type CheDoNen } from '#lib/ban-do.ts';
 	import TrangGioiThieu from '#lib/TrangGioiThieu.svelte';
 	import { goiGraphql, LoiNghiepVu } from '#lib/graphql.ts';
 	import { dienTichHa } from '#lib/dien-tich.ts';
@@ -76,6 +76,12 @@
 	let loChon = $state<Lo | null>(null);
 	let lopNdvi = $state<string | null>(null);
 	let cogLoChon = $state<string | null>(null);
+	let cheDoNen = $state<CheDoNen>('ve-tinh');
+
+	function doiCheDoNen() {
+		cheDoNen = cheDoNen === 've-tinh' ? 'ban-do' : 've-tinh';
+		datCheDoNen(banDo, cheDoNen);
+	}
 	let tenHtx = $state('');
 	let daTai = $state(false);
 	let timLo = $state('');
@@ -300,8 +306,8 @@
 			container: khungBanDo,
 			style: kieuBanDo(),
 			bounds: GIOI_HAN_NEN,
-			maxBounds: GIOI_HAN_NEN,
-			minZoom: 12.6,
+			maxBounds: GIOI_HAN_VN,
+			minZoom: 5,
 			attributionControl: { compact: true, customAttribution: NEN.ghiNguon },
 			dragRotate: false,
 			transformRequest: (url) =>
@@ -478,7 +484,7 @@
 				<div class="ban-do" class:dang-ve={dangVe} bind:this={khungBanDo} aria-label="Bản đồ lô đất, ảnh Sentinel-2"></div>
 				<div class="thanh-ban-do">
 					<span class="cham-xanh" aria-hidden="true"></span>
-					<span>Sentinel-2 L2A · 14/04/2026 · Mũi Cà Mau (10 m)</span>
+					<span>{cheDoNen === 've-tinh' ? 'Vệ tinh Sentinel-2 toàn VN · Mũi Cà Mau 14/04/2026' : 'Bản đồ hành chính OpenStreetMap · Toàn Việt Nam'}</span>
 					{#if lopNdvi}
 						<span class="chu-thich-ndvi">
 							<b>Lớp NDVI:</b>
@@ -498,6 +504,9 @@
 							{lopNdvi === cogLoChon ? 'Ẩn NDVI' : 'Bật lớp NDVI'}
 						</button>
 					{/if}
+					<button type="button" class="nut-map" onclick={doiCheDoNen}>
+						{cheDoNen === 've-tinh' ? 'Nền bản đồ OSM' : 'Nền vệ tinh'}
+					</button>
 					<button type="button" class="nut-map" onclick={loChon || dangVe ? boChon : veTongQuanBanDo}>
 						Về tổng quan
 					</button>
