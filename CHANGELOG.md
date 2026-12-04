@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.10.0](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.9.0...v0.10.0) (2026-12-03)
+
+
+### Tính năng mới
+
+* **web:** hoàn thiện UI P1+P2 sau kiểm thử E2E (lưới baseline 3 cột, toast, skeleton, chặn ngày ngược MRV, nav mobile 1 dòng) ([#137](https://github.com/carbonfarm-os/carbonfarm-os/issues/137)) ([358cdf7](https://github.com/carbonfarm-os/carbonfarm-os/commit/358cdf74537f9a9103a9b7014225ac389be107f7))
+* **web:** hoàn thiện UI/UX theo feedback (ẩn dev pills, gamification Passport, toggle mở rộng bản đồ, rút gọn commit hash kèm copy) ([#139](https://github.com/carbonfarm-os/carbonfarm-os/issues/139)) ([1cfcf01](https://github.com/carbonfarm-os/carbonfarm-os/commit/1cfcf0190006e5f006b6991a606f4483f01520c1))
+* **web:** mở bản đồ toàn Việt Nam (EOX Sentinel-2 Cloudless + OpenStreetMap) và nút chuyển lớp nền ([#143](https://github.com/carbonfarm-os/carbonfarm-os/issues/143)) ([faa664f](https://github.com/carbonfarm-os/carbonfarm-os/commit/faa664f2db9bccbe17e0a91bd447a50c5ebf91b8))
+* **web:** nâng cấp toàn diện UI/UX Farm MRV, Green Campus, Kiểm chứng và thêm lọc/CSV ([#129](https://github.com/carbonfarm-os/carbonfarm-os/issues/129)) ([#132](https://github.com/carbonfarm-os/carbonfarm-os/issues/132)) ([7e20bcb](https://github.com/carbonfarm-os/carbonfarm-os/commit/7e20bcb61af4b3bc33251e166c4ca7edb9174052))
+* **web:** tối ưu bản đồ Sentinel-2 chống trống nền, căn lưới 16px Farm MRV và rút gọn commit/sê-ri ([#140](https://github.com/carbonfarm-os/carbonfarm-os/issues/140)) ([9ff658f](https://github.com/carbonfarm-os/carbonfarm-os/commit/9ff658f593a3ea36b2d4794098b24d8ff81837ce))
+
+
+### Sửa lỗi
+
+* **campus:** sửa trường heSoKgCo2EKm khớp PostGraphile v5 và giữ trang đích sau đăng nhập OIDC ([#136](https://github.com/carbonfarm-os/carbonfarm-os/issues/136)) ([3025c6b](https://github.com/carbonfarm-os/carbonfarm-os/commit/3025c6be00e38bfefa2fad4904941d5668965b11))
+* **web:** chống tràn ngang và căn thẳng thẻ tài khoản Đơn vị A/B trên /campus ([#129](https://github.com/carbonfarm-os/carbonfarm-os/issues/129)) ([#134](https://github.com/carbonfarm-os/carbonfarm-os/issues/134)) ([c500349](https://github.com/carbonfarm-os/carbonfarm-os/commit/c5003491943ebf6e62e7947c383527e873412011))
+* **web:** mở rộng không gian bản đồ 3 cột và tách hẳn cụm nút bản đồ khỏi khung bản quyền ([#142](https://github.com/carbonfarm-os/carbonfarm-os/issues/142)) ([6b42eff](https://github.com/carbonfarm-os/carbonfarm-os/commit/6b42eff52e9e75fd889e7edc75c396d68858d5bf))
+* **web:** sửa co giãn bản đồ khi thu gọn cột trái, giới hạn tile NDVI và chống rớt badge ví ([#141](https://github.com/carbonfarm-os/carbonfarm-os/issues/141)) ([927a3b7](https://github.com/carbonfarm-os/carbonfarm-os/commit/927a3b7be1c8de311dece68f4eaefd22aa6c02a0))
+* **web:** thêm trang 404 tiếng Việt có điều hướng và chống rớt mũi tên nút đăng nhập mẫu ([#135](https://github.com/carbonfarm-os/carbonfarm-os/issues/135)) ([409c85c](https://github.com/carbonfarm-os/carbonfarm-os/commit/409c85c1e65612cb54f50e2a3319911b238ea30b))
+
+
+### Tài liệu
+
+* **demo:** cập nhật hướng dẫn demo bổ sung đủ 4 tài khoản mẫu và luồng Green Campus (/campus) ([#138](https://github.com/carbonfarm-os/carbonfarm-os/issues/138)) ([d527b86](https://github.com/carbonfarm-os/carbonfarm-os/commit/d527b8661a5b379ac0b1394d846d66a4570f8c6b))
+
 ## [0.9.0](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.8.0...v0.9.0) (2026-11-30)
 
 
