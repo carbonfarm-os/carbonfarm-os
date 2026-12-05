@@ -52,6 +52,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>CarbonFarm dùng máy ảnh để quét mã QR trên tín chỉ carbon và kiểm chứng trên sổ cái. Ảnh không được lưu hay gửi đi.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CarbonFarm chỉ dùng quyền thư viện ảnh khi người dùng chọn ảnh chứa mã QR tín chỉ carbon để kiểm chứng trên sổ cái.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
