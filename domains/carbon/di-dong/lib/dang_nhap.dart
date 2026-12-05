@@ -117,9 +117,9 @@ class PhienKeycloak extends PhienDangNhap {
         duongQuayVe,
         serviceConfiguration: _cauHinh,
         scopes: const ['openid'],
-        // Phiên trình duyệt riêng: không dùng chung cookie với Safari/Chrome, không hỏi "muốn dùng ... để đăng nhập".
+        // Phiên trình duyệt riêng: trên iOS dùng ephemeral session; trên Android ép prompt=login để không kẹt cookie cũ.
         externalUserAgent: ExternalUserAgent.ephemeralAsWebAuthenticationSession,
-        additionalParameters: const {'ui_locales': 'vi'},
+        additionalParameters: const {'ui_locales': 'vi', 'prompt': 'login'},
       ),
     );
     _nhan(r);
