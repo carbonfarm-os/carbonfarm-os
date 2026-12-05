@@ -5,22 +5,26 @@
 import 'package:forui/forui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'api/campus.dart';
 import 'api/graphql.dart';
 import 'api/hop_tac_xa.dart';
 import 'api/kiem_chung.dart';
 import 'cau_hinh.dart';
 import 'dang_nhap.dart';
 import 'giao_dien.dart';
+import 'man_hinh/campus.dart';
 import 'man_hinh/hop_tac_xa.dart';
 import 'man_hinh/kiem_chung.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final phien = PhienKeycloak();
+  final gql = GraphqlClient(goc: apiUrl, layToken: phien.layToken);
   runApp(
     CarbonFarmApp(
       phien: phien,
-      htxApi: HopTacXaApi(GraphqlClient(goc: apiUrl, layToken: phien.layToken)),
+      htxApi: HopTacXaApi(gql),
+      campusApi: CampusApi(gql),
       kiemChungApi: KiemChungApi(goc: apiUrl),
     ),
   );
@@ -28,23 +32,42 @@ void main() {
 }
 
 class CarbonFarmApp extends StatelessWidget {
-  const CarbonFarmApp({super.key, required this.phien, required this.htxApi, required this.kiemChungApi});
+  const CarbonFarmApp({
+    super.key,
+    required this.phien,
+    required this.htxApi,
+    required this.kiemChungApi,
+    this.campusApi,
+  });
 
   final PhienDangNhap phien;
   final HopTacXaApi htxApi;
   final KiemChungApi kiemChungApi;
+  final CampusApi? campusApi;
 
   @override
   Widget build(BuildContext context) => ungDungCarbonFarm(
-    home: TrangChinh(phien: phien, htxApi: htxApi, kiemChungApi: kiemChungApi),
+    home: TrangChinh(
+      phien: phien,
+      htxApi: htxApi,
+      campusApi: campusApi ?? CampusApi(GraphqlClient(goc: apiUrl, layToken: phien.layToken)),
+      kiemChungApi: kiemChungApi,
+    ),
   );
 }
 
 class TrangChinh extends StatefulWidget {
-  const TrangChinh({super.key, required this.phien, required this.htxApi, required this.kiemChungApi});
+  const TrangChinh({
+    super.key,
+    required this.phien,
+    required this.htxApi,
+    required this.campusApi,
+    required this.kiemChungApi,
+  });
 
   final PhienDangNhap phien;
   final HopTacXaApi htxApi;
+  final CampusApi campusApi;
   final KiemChungApi kiemChungApi;
 
   @override
@@ -71,6 +94,7 @@ class _TrangChinhState extends State<TrangChinh> {
             onChange: (i) => setState(() => _tab = i),
             children: const [
               FBottomNavigationBarItem(icon: Icon(FLucideIcons.walletCards), label: Text('Hợp tác xã')),
+              FBottomNavigationBarItem(icon: Icon(FLucideIcons.graduationCap), label: Text('Campus')),
               FBottomNavigationBarItem(icon: Icon(FLucideIcons.shieldCheck), label: Text('Kiểm chứng')),
             ],
           ),
@@ -80,6 +104,7 @@ class _TrangChinhState extends State<TrangChinh> {
         index: _tab,
         children: [
           ManHopTacXa(phien: widget.phien, api: widget.htxApi, kiemChungApi: widget.kiemChungApi),
+          ManCampus(phien: widget.phien, api: widget.campusApi),
           ManKiemChung(api: widget.kiemChungApi),
         ],
       ),

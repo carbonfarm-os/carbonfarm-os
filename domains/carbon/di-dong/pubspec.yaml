@@ -5,7 +5,7 @@ name: carbonfarm
 description: "App di động CarbonFarm OS: lô đất, ví tín chỉ của hợp tác xã và kiểm chứng sê-ri công khai."
 publish_to: 'none'
 # Khớp phiên bản repo (release-please). Số sau "+" là build number cho cửa hàng ứng dụng.
-version: 0.10.0+2
+version: 0.10.0+4
 
 environment:
   sdk: ^3.14.0
