@@ -18,10 +18,12 @@ Tiếng Việt | [English](README.en.md)
 </p>
 
 <p>
-  <a href="https://carbonfarm.dzfullstack.com"><b>Demo</b></a> ·
-  <a href="https://carbonfarm-os.github.io/carbonfarm-os/"><b>Tài liệu</b></a> ·
-  <a href="#app-di-động"><b>Tải APK</b></a> ·
-  <a href="https://carbonfarm.dzfullstack.com/kiem-chung"><b>Kiểm chứng một tín chỉ</b></a>
+  <a href="https://carbonfarm.dzfullstack.com"><b>Demo Farm MRV</b></a> ·
+  <a href="https://carbonfarm.dzfullstack.com/campus"><b>Green Campus</b></a> ·
+  <a href="https://carbonfarm.dzfullstack.com/kiem-chung"><b>Kiểm chứng tín chỉ</b></a> ·
+  <a href="https://github.com/carbonfarm-os/carbonfarm-os/releases/latest"><b>Tải APK Android</b></a> ·
+  <a href="https://testflight.apple.com/join/1wwSv6e2"><b>iOS TestFlight</b></a> ·
+  <a href="https://carbonfarm-os.github.io/carbonfarm-os/"><b>Tài liệu</b></a>
 </p>
 
 Đội **DTU1** · OLP Phần mềm nguồn mở 2026 · Đề tài DX-OS Open-Core
@@ -163,7 +165,16 @@ Chi tiết: [`docs/architecture.md`](docs/architecture.md). Các quyết định
 - Đề nghị cấp tín chỉ vào ví hợp tác xã qua Registry Connector (mô phỏng), nhận dải số sê-ri theo Thông tư 11/2026/TT-BNNMT.
 - Tạo lệnh bán cho người mua; cán bộ thứ hai duyệt.
 - Xem dashboard hợp tác xã: tín chỉ đã cấp, đã bán, còn trong ví, doanh thu, kết quả đo.
-- Trên app di động: đăng nhập Keycloak, xem ví tín chỉ (đã cấp, đã bán, trong ví), danh sách lô, chi tiết lô và các kỳ đo.
+- Trên app di động (3 thẻ **Hợp tác xã · Campus · Kiểm chứng**):
+  - **Hợp tác xã:** đăng nhập Keycloak SSO, xem ví tín chỉ (đã cấp, đã bán, trong ví), danh sách lô đất, chi tiết lô và các kỳ đo vệ tinh (việc vẽ lô mới, duyệt MRV và tạo lệnh bán thực hiện trên web có bản đồ GIS đầy đủ).
+  - **Campus:** đồng bộ đầy đủ với web `/campus` (Hộ chiếu Xanh, gửi hành động xanh, lọc lịch sử, duyệt chéo +10 điểm).
+  - **Kiểm chứng:** quét QR hoặc nhập sê-ri tra cứu sổ cái công khai không cần đăng nhập.
+
+**Sinh viên & Cán bộ Green Campus** (`xavien-mau-1`, `canbo-htx-mau`, `xavien-mau-2`, `canbo-htx-mau-2`)
+- Chạy trên cùng lõi Tầng 1 DX-OS (Keycloak SSO, APISIX, PostGraphile v5, PostgreSQL FORCE RLS, Prefect 3), dữ liệu nằm trong lược đồ `campus` **tách biệt hoàn toàn** với tín chỉ thương mại Farm MRV (`carbon`).
+- **Thành viên:** chọn chiến dịch, ghi nhận hành trình di chuyển xanh (phương tiện thực tế, baseline, quãng đường km), hệ thống tự tính `avoided_kg = km × (baseline − actual)` (giữ trống nếu thiếu baseline, không gán 0), xem Hộ chiếu Xanh (hạng Đồng/Bạc/Vàng, điểm xanh) và xuất CSV trên web.
+- **Người duyệt:** duyệt chéo hoặc từ chối (kèm lý do) hoạt động của thành viên cùng đơn vị để cộng **+10 điểm xanh**; hệ thống chặn tự duyệt và cách ly dữ liệu giữa các đơn vị (tenant A/B) bằng PostgreSQL RLS.
+- Hỗ trợ đầy đủ trên cả web ([`/campus`](https://carbonfarm.dzfullstack.com/campus)) và app di động (thẻ **Campus**). Chi tiết: [`docs/campus.md`](docs/campus.md).
 
 **Xã viên** (`xavien-mau-1`, `xavien-mau-2`)
 - Chỉ thấy và sửa lô của mình (phân quyền theo dòng trong PostgreSQL). Đăng ký lô cho người khác bị từ chối (UC006).
@@ -211,6 +222,7 @@ carbonfarm-os/
 │   ├── dashboard/         #   script dựng dashboard Metabase
 │   ├── keycloak/          #   người dùng mẫu và client app di động của miền
 │   └── gateway/           #   route APISIX của miền
+├── domains/campus/        # Tầng 2 – miền mở rộng Green Campus (schema campus, RLS, Prefect flow, tách biệt Farm MRV)
 ├── connectors/            # Registry, Buyer, Bank mô phỏng, mỗi cái một openapi.yaml
 ├── methodology/           # Phương pháp ước lượng carbon có phiên bản, kèm trích dẫn
 ├── compose.yaml           # Điểm vào Docker Compose, ghép compose/*.yaml bằng include
@@ -288,7 +300,10 @@ Sau khi chạy:
   - `task tai-lieu`: build trang tài liệu.
 
 ### App di động
-- **Tải APK:** job `di-dong` của CI build APK ở mỗi PR và tải lên mục Artifacts (`carbonfarm-apk`). Từ bản phát hành kế tiếp sau v0.7.0, APK (`carbonfarm-X.Y.Z.apk`) được đính vào [GitHub Release](https://github.com/carbonfarm-os/carbonfarm-os/releases), mã băm ghi trong `SHA256SUMS`. APK hiện ký bằng khóa debug: cài thử được, chưa lên Google Play.
+App di động Flutter (Android + iOS) mặc định kết nối tới bản demo công khai `https://carbonfarm.dzfullstack.com` và có đầy đủ **3 thẻ**: **Hợp tác xã** (ví tín chỉ, lô đất, kỳ đo), **Campus** (Hộ chiếu Xanh, gửi hành động xanh, duyệt chéo +10 điểm đồng bộ với web) và **Kiểm chứng** (quét QR / tra cứu sổ cái không cần đăng nhập).
+
+- **Android (APK):** tải trực tiếp tệp `carbonfarm-0.10.0.apk` (kèm `SHA256SUMS`) tại [GitHub Release mới nhất](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
+- **iOS (TestFlight Public Beta):** cài trực tiếp trên iPhone/iPad qua [TestFlight Public Link](https://testflight.apple.com/join/1wwSv6e2) (đã được Apple duyệt).
 - **Tự build:**
 
   ```bash
@@ -307,11 +322,19 @@ docker compose down -v    # dừng và xóa toàn bộ volume (mất dữ liệu
 Triển khai trên máy chủ có HTTPS: [`docs/trien-khai.md`](docs/trien-khai.md).
 
 ## Demo
-- **Web:** https://carbonfarm.dzfullstack.com, dữ liệu giả.
-- **Kiểm chứng công khai:** https://carbonfarm.dzfullstack.com/kiem-chung, không cần tài khoản.
-- **Tài khoản thử và các nhiệm vụ gợi ý:** [`docs/thu-nghiem.md`](docs/thu-nghiem.md).
+Tất cả các môi trường triển khai công khai (dữ liệu mẫu giả):
+
+| Hạng mục | Địa chỉ | Ghi chú |
+|---|---|---|
+| **Web · Farm MRV** | https://carbonfarm.dzfullstack.com | Bản đồ lô rừng Sentinel-2/OSM, MRV, ví tín chỉ, lệnh bán |
+| **Web · Green Campus** | https://carbonfarm.dzfullstack.com/campus | Hộ chiếu Xanh, gửi hành động xanh, duyệt chéo +10 điểm (schema `campus`) |
+| **Kiểm chứng công khai** | https://carbonfarm.dzfullstack.com/kiem-chung | Tra cứu sê-ri / commit sổ cái Dolt, không cần tài khoản |
+| **App Android (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | Tệp `carbonfarm-0.10.0.apk` kèm `SHA256SUMS` (3 thẻ: Hợp tác xã, Campus, Kiểm chứng) |
+| **App iOS (TestFlight)** | https://testflight.apple.com/join/1wwSv6e2 | Bản Public Beta đã duyệt, cài qua ứng dụng TestFlight của Apple |
+| **Trang tài liệu** | https://carbonfarm-os.github.io/carbonfarm-os/ | Tài liệu Starlight có tìm kiếm |
+
+- **Tài khoản thử và các nhiệm vụ gợi ý:** [`docs/thu-nghiem.md`](docs/thu-nghiem.md) và [`docs/campus.md`](docs/campus.md).
 - **Góp ý sau khi dùng thử:** mẫu issue "Phản hồi dùng thử" trên [GitHub Issues](https://github.com/carbonfarm-os/carbonfarm-os/issues/new/choose).
-- **App di động** mặc định nối tới bản demo này.
 
 ## Tài liệu
 Trang tài liệu (có tìm kiếm): https://carbonfarm-os.github.io/carbonfarm-os/
