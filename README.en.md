@@ -18,10 +18,12 @@
 </p>
 
 <p>
-  <a href="https://carbonfarm.dzfullstack.com"><b>Demo</b></a> ·
-  <a href="https://carbonfarm-os.github.io/carbonfarm-os/"><b>Documentation</b></a> (Vietnamese) ·
-  <a href="#mobile-app"><b>Download APK</b></a> ·
-  <a href="https://carbonfarm.dzfullstack.com/kiem-chung"><b>Verify a credit</b></a>
+  <a href="https://carbonfarm.dzfullstack.com"><b>Demo Farm MRV</b></a> ·
+  <a href="https://carbonfarm.dzfullstack.com/campus"><b>Green Campus</b></a> ·
+  <a href="https://carbonfarm.dzfullstack.com/kiem-chung"><b>Verify a credit</b></a> ·
+  <a href="https://github.com/carbonfarm-os/carbonfarm-os/releases/latest"><b>Download APK</b></a> ·
+  <a href="https://testflight.apple.com/join/1wwSv6e2"><b>iOS TestFlight</b></a> ·
+  <a href="https://carbonfarm-os.github.io/carbonfarm-os/"><b>Documentation</b></a> (Vietnamese)
 </p>
 
 Team **DTU1** · Vietnam Open Source Software Olympiad (OLP PMNM) 2026 · Topic: DX-OS Open-Core
@@ -290,7 +292,10 @@ After start-up:
   - `task tai-lieu`: build the documentation site.
 
 ### Mobile app
-- **Download the APK:** the CI job `di-dong` builds an APK on every PR and uploads it to the run's Artifacts (`carbonfarm-apk`). From the next release after v0.7.0, the APK (`carbonfarm-X.Y.Z.apk`) is attached to the [GitHub Release](https://github.com/carbonfarm-os/carbonfarm-os/releases), with its hash in `SHA256SUMS`. The APK is currently signed with a debug key: fine for testing, not yet for Google Play.
+The Flutter mobile app (Android + iOS) points to the public demo `https://carbonfarm.dzfullstack.com` by default and includes **3 tabs**: **Hợp tác xã** (credit wallet, plots, satellite MRV periods), **Campus** (Green Passport, green-trip submission, history filter and cross-approval +10 points synced with `/campus`), and **Kiểm chứng** (QR scan / public ledger verification without login).
+
+- **Android (APK):** download `carbonfarm-0.10.0.apk` (with `SHA256SUMS`) from the [latest GitHub Release](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
+- **iOS (TestFlight Public Beta):** install on iPhone/iPad via the approved [TestFlight Public Link](https://testflight.apple.com/join/1wwSv6e2).
 - **Build it yourself:**
 
   ```bash
@@ -309,11 +314,19 @@ docker compose down -v    # stop and delete all volumes (entered data is lost)
 Deploying on a server with HTTPS (Vietnamese): [`docs/trien-khai.md`](docs/trien-khai.md).
 
 ## Demo
-- **Web:** https://carbonfarm.dzfullstack.com, fake data.
-- **Public verification:** https://carbonfarm.dzfullstack.com/kiem-chung, no account needed.
-- **Trial accounts and suggested tasks:** [`docs/thu-nghiem.md`](docs/thu-nghiem.md) (Vietnamese).
+All public deployments (fake sample data):
+
+| Surface | URL | Notes |
+|---|---|---|
+| **Web · Farm MRV** | https://carbonfarm.dzfullstack.com | Sentinel-2/OSM plot map, MRV, credit wallet, sale orders |
+| **Web · Green Campus** | https://carbonfarm.dzfullstack.com/campus | Green Passport, green actions, +10 pt cross-approval (`campus` schema) |
+| **Public verification** | https://carbonfarm.dzfullstack.com/kiem-chung | Dolt ledger serial/commit lookup, no account required |
+| **Android App (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | `carbonfarm-0.10.0.apk` + `SHA256SUMS` (3 tabs: Cooperative, Campus, Verify) |
+| **iOS App (TestFlight)** | https://testflight.apple.com/join/1wwSv6e2 | Approved Public Beta via Apple TestFlight |
+| **Documentation** | https://carbonfarm-os.github.io/carbonfarm-os/ | Searchable Starlight docs (Vietnamese) |
+
+- **Trial accounts and suggested tasks:** [`docs/thu-nghiem.md`](docs/thu-nghiem.md) and [`docs/campus.md`](docs/campus.md) (Vietnamese).
 - **Feedback after a trial:** the "Phản hồi dùng thử" (trial feedback) issue form on [GitHub Issues](https://github.com/carbonfarm-os/carbonfarm-os/issues/new/choose).
-- **Mobile app** connects to this demo by default.
 
 ## Documentation
 Documentation site (searchable, Vietnamese): https://carbonfarm-os.github.io/carbonfarm-os/
