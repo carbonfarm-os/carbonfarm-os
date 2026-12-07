@@ -8,8 +8,8 @@ Tiếng Việt | [English](README.en.md)
 
 # CarbonFarm OS
 
-**Nền tảng nguồn mở tín chỉ carbon cho nông dân nhỏ, hợp tác xã và cộng đồng ven biển.**<br>
-*"Người dân sống được với rừng nhờ carbon."*
+**Nền tảng lõi nguồn mở đa miền (DX-OS Open-Core) dùng chung cho hai miền nghiệp vụ độc lập: Farm MRV (tín chỉ carbon rừng ngập mặn) và Green Campus (Hộ chiếu hành động xanh trường học).**<br>
+*"Một lõi mở · Nhiều cộng đồng xanh — Người dân sống được với rừng nhờ carbon."*
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="Giấy phép GPL-3.0-or-later"></a>
@@ -49,51 +49,65 @@ Tiếng Việt | [English](README.en.md)
 16. [Tác giả](#tác-giả)
 
 ## Ý tưởng bài toán
-**Tín chỉ carbon** chứng nhận 1 tấn CO₂e được giảm hoặc hấp thụ. Nông dân, chủ rừng, cộng đồng ven biển trồng và giữ rừng (nhất là rừng ngập mặn) là những người tạo ra tín chỉ. Muốn được cấp tín chỉ, họ phải qua **MRV**: đo lường, báo cáo, xác minh.
+Chuyển đổi số xanh ở cấp cộng đồng cần một nền tảng lõi mở dùng chung, thay vì mỗi sáng kiến phải dựng lại từ đầu định danh, phân quyền, quy trình duyệt và sổ dữ liệu. CarbonFarm OS giải quyết đồng thời hai bài toán thực tế trên cùng một lõi:
+- **Nông – lâm nghiệp (Farm MRV):** **Tín chỉ carbon** chứng nhận 1 tấn CO₂e được giảm hoặc hấp thụ. Nông dân, chủ rừng, cộng đồng ven biển trồng và giữ rừng (nhất là rừng ngập mặn) là những người tạo ra tín chỉ; muốn được cấp tín chỉ, họ phải qua **MRV** (đo lường, báo cáo, xác minh).
+- **Trường học / cộng đồng (Green Campus):** ghi nhận hành động di chuyển xanh hàng ngày của sinh viên và cán bộ theo quy trình minh bạch, có duyệt chéo và tách biệt hoàn toàn với tín chỉ carbon thương mại.
 
 ### Vấn đề cần giải quyết
 1. **Nông dân nhỏ thiếu MRV số hóa.** Đo sinh khối bằng tay tốn công, phải thuê chuyên gia và khó lặp lại. Một hộ giữ vài hecta rừng ngập mặn khó tự làm hồ sơ để được cấp tín chỉ.
 2. **Công cụ hiện có không dành cho Việt Nam.** Các nền tảng carbon nông nghiệp lớn trên thế giới (Agreena, Nori, Indigo Ag) đều đóng nguồn, nhắm thị trường Mỹ/EU, không có tiếng Việt và không làm rừng ngập mặn.
 3. **Con số carbon khó kiểm chứng.** Người mua và cơ quan quản lý cần biết một tín chỉ lấy từ cảnh ảnh nào, theo phương pháp nào, ai duyệt, đã bán cho ai. Một bảng tính gửi qua email thì không cho biết những điều đó.
 4. **Dễ sai từ khâu nhập liệu.** Lô đất vẽ chồng lên lô khác, diện tích khai báo lệch bản đồ, một người tự tạo rồi tự duyệt lệnh bán: các lỗi này phải được chặn ngay trong hệ thống, không đợi kiểm tra cuối kỳ.
+5. **Ghi nhận hành động xanh tại trường học thiếu minh bạch và khó kiểm chứng.** Các phong trào đi xe đạp, đi bộ, xe buýt tại đại học/trường học thường dừng ở biểu mẫu rời rạc: không tính được lượng phát thải tránh được (`avoided_kg`) một cách trung thực (dễ tự làm đẹp số liệu bằng cách cắt số âm về 0 hoặc gán 0 khi thiếu phương tiện đối chứng), thiếu cơ chế duyệt chéo chống tự duyệt, và dễ bị đánh đồng với tín chỉ carbon thương mại.
 
-*Ví dụ trong bản demo (dữ liệu giả):* hợp tác xã rừng ngập mặn ở Đất Mũi (Cà Mau) có hai lô, mỗi lô khoảng 8,87 ha. Cán bộ yêu cầu đo một kỳ. Hệ thống lấy ảnh Sentinel-2, tính ra khoảng 15,85 t CO₂e cho Lô Đất Mũi 2 ([cách tính](methodology/v0.1-rung-ngap-man-ipcc-tier1.md)). Cán bộ duyệt kết quả, Registry mô phỏng cấp 15 tín chỉ vào ví. Ai cũng tra được số sê-ri trên sổ cái.
+*Ví dụ trong bản demo (dữ liệu giả):*
+- **Miền Farm MRV:** hợp tác xã rừng ngập mặn ở Đất Mũi (Cà Mau) có các lô rừng khoảng 8,87 ha. Cán bộ yêu cầu đo một kỳ; hệ thống lấy ảnh Sentinel-2, tính ra khoảng 15,85 t CO₂e cho Lô Đất Mũi 2 ([cách tính](methodology/v0.1-rung-ngap-man-ipcc-tier1.md)). Cán bộ duyệt kết quả, Registry mô phỏng cấp 15 tín chỉ vào ví; ai cũng tra được số sê-ri trên sổ cái Dolt.
+- **Miền Green Campus:** sinh viên Khoa CNTT (`CAMPUS-CNTT`) ghi nhận hành trình đi xe đạp 5 km thay xe máy xăng; máy chủ tự tính `+0,50 kgCO₂e` (giữ nguyên giá trị âm nếu đi phương tiện phát thải cao hơn, giữ `NULL` nếu thiếu baseline). Người duyệt cùng đơn vị phê duyệt chéo → cộng **+10 điểm xanh** vào Hộ chiếu Xanh và ghi nhận luồng Prefect.
 
 ### Đối tượng người dùng
-| Đối tượng | Nhu cầu |
-|---|---|
-| Cán bộ hợp tác xã | Quản lý lô đất của xã viên, yêu cầu đo và duyệt MRV, cấp và bán tín chỉ, theo dõi doanh thu, kể cả trên điện thoại |
-| Xã viên (nông dân nhỏ) | Đăng ký và xem lô đất của mình; biết lô đã được đo chưa, đã cấp bao nhiêu tín chỉ |
-| Người mua tín chỉ (doanh nghiệp, quỹ) | Mua tín chỉ có nguồn gốc rõ ràng (trong bản MVP là connector mô phỏng) |
-| Người tra cứu công khai (cơ quan quản lý, báo chí, người mua) | Kiểm chứng một tín chỉ trên sổ cái mà không cần tài khoản, gõ sê-ri hoặc quét QR |
-| Người phát triển | Thêm miền nghiệp vụ mới hoặc thay connector mô phỏng bằng hệ thống thật mà không sửa lõi |
+| Đối tượng | Miền | Nhu cầu |
+|---|---|---|
+| Cán bộ hợp tác xã | Farm MRV | Quản lý lô đất của xã viên, yêu cầu đo và duyệt MRV, cấp và bán tín chỉ, theo dõi doanh thu trên web & app di động |
+| Xã viên (nông dân nhỏ) | Farm MRV | Đăng ký và xem lô đất của mình; biết lô đã được đo chưa, đã cấp bao nhiêu tín chỉ |
+| Sinh viên / Thành viên | Green Campus | Ghi nhận hành trình di chuyển xanh hàng ngày, tích lũy điểm xanh vào Hộ chiếu Xanh, theo dõi lịch sử và xuất CSV trên web & app di động |
+| Người duyệt đơn vị (Khoa/Trường) | Green Campus | Phê duyệt hoặc từ chối (kèm lý do) hành động xanh của thành viên trong đơn vị, giám sát tổng hợp CO₂ tránh phát thải (chặn tự duyệt, cách ly dữ liệu theo đơn vị) |
+| Người mua tín chỉ (doanh nghiệp, quỹ) | Farm MRV | Mua tín chỉ có nguồn gốc rõ ràng (trong bản MVP là connector mô phỏng) |
+| Người tra cứu công khai (cơ quan quản lý, báo chí, người mua) | Công khai | Kiểm chứng một tín chỉ trên sổ cái mà không cần tài khoản, gõ sê-ri hoặc quét QR |
+| Người phát triển | Lõi DX-OS | Tái sử dụng Tầng 1 để cắm thêm miền nghiệp vụ mới hoặc thay connector mô phỏng bằng hệ thống thật mà không sửa lõi |
 
 ## Giải pháp
-CarbonFarm OS số hóa **hợp tác xã** như một doanh nghiệp: quản lý xã viên, lô đất, hồ sơ MRV, ví tín chỉ và doanh thu. Hệ thống ước lượng carbon từ ảnh vệ tinh mở theo một phương pháp có phiên bản. Cán bộ duyệt từng kết quả. Mỗi con số truy được nguồn: cảnh ảnh, ngày chụp, tỷ lệ mây, phiên bản phương pháp, người duyệt. Mỗi lần cấp và bán tín chỉ được ghi vào sổ cái có phiên bản. Luồng chính:
+CarbonFarm OS áp dụng kiến trúc **DX-OS Open-Core hai tầng**: xây dựng **một lõi Tầng 1 dùng chung** (Keycloak SSO, Apache APISIX, OpenBao, PostgreSQL + PostGIS, PostGraphile v5, Prefect 3, Valkey, Dolt) và cắm song song **hai miền nghiệp vụ độc lập** ở Tầng 2:
 
-**đăng ký lô đất → ước lượng carbon từ ảnh Sentinel-2 → duyệt MRV → cấp tín chỉ vào ví → bán cho người mua (mô phỏng) → kiểm chứng trên sổ cái**
+1. **Miền Farm MRV (`domains/carbon/`, lược đồ `carbon`):** số hóa hợp tác xã rừng ngập mặn — quản lý xã viên, lô đất, ước lượng carbon từ ảnh vệ tinh Sentinel-2 theo phương pháp có phiên bản, duyệt MRV, ghi sổ cái Dolt bất biến, cấp tín chỉ và bán theo nguyên tắc 2 người:
+   - **đăng ký lô đất → ước lượng carbon từ ảnh Sentinel-2 → duyệt MRV → cấp tín chỉ vào ví → bán (2 cán bộ duyệt) → kiểm chứng công khai trên sổ cái**
+2. **Miền Green Campus (`domains/campus/`, lược đồ `campus`):** số hóa **Hộ chiếu hành động xanh** cho cộng đồng trường học — ghi nhận di chuyển xanh, tính `avoided_kg = km × (baseline − actual)` phía máy chủ (giữ dấu âm, giữ `NULL` khi thiếu baseline), điều phối bằng Prefect 3, duyệt chéo 2 người và cộng **+10 điểm xanh** độc lập, **tách biệt hoàn toàn với tín chỉ thương mại Farm MRV**:
+   - **ghi nhận hành trình xanh → Prefect điều phối → duyệt chéo 2 người cùng đơn vị (chặn tự duyệt) → cộng +10 điểm & cập nhật Hộ chiếu Xanh**
 
-Bản MVP gồm một hệ sinh thái (rừng ngập mặn) và một khu vực mẫu; **dữ liệu hợp tác xã là dữ liệu giả**. Đề xuất đầy đủ: [`docs/de-xuat.md`](docs/de-xuat.md).
+Bản MVP dùng **dữ liệu mẫu giả** cho cả hợp tác xã và đơn vị trường học. Đề xuất đầy đủ: [`docs/de-xuat.md`](docs/de-xuat.md) và [`docs/campus.md`](docs/campus.md).
 
 ### Mô hình hai tầng và không gian H-P-D-I
-- **Tầng 1 – `platform/` (headless):** dịch vụ lõi tổng quát, không chứa nghiệp vụ carbon. Gồm đăng nhập một lần, API Gateway, quản lý bí mật, dữ liệu có cấu trúc và không gian, dữ liệu phi cấu trúc, workflow, event bus, sổ cái có phiên bản. Chỉ có UI quản trị, không có giao diện người dùng cuối.
-- **Tầng 2 – `domains/carbon/`:** miền tín chỉ carbon, gồm cơ sở dữ liệu nghiệp vụ, MRV engine, web, app di động, dashboard. Trong không gian H-P-D-I, đội tập trung vào:
-  - **[P] Quy trình:** đăng ký lô → đo → duyệt → cấp → bán, có ràng buộc chống sai ngay trong cơ sở dữ liệu;
-  - **[D] Dữ liệu:** bản đồ, phả hệ dữ liệu MRV, sổ cái, dashboard.
-  - [I] để sau MVP.
-- **`connectors/`:** Registry, người mua, ngân hàng là connector mô phỏng có hợp đồng OpenAPI. Thay bằng hệ thống thật mà không sửa lõi.
+- **Tầng 1 – `platform/` (headless):** dịch vụ lõi tổng quát, không chứa nghiệp vụ riêng của miền nào. Gồm đăng nhập một lần (Keycloak), API Gateway (APISIX), quản lý bí mật (OpenBao), dữ liệu có cấu trúc & không gian (PostgreSQL + PostGIS + PostGraphile v5), lưu trữ ảnh (Versity S3 + STAC + TiTiler), điều phối quy trình (Prefect 3), event bus (Valkey) và sổ cái có phiên bản (Dolt).
+- **Tầng 2 – Hai miền nghiệp vụ độc lập cắm trên cùng Tầng 1:**
+  - **`domains/carbon/` (Farm MRV):** cơ sở dữ liệu `carbon`, MRV engine Python, web GIS, app di động Flutter (3 thẻ) và dashboard Metabase.
+  - **`domains/campus/` (Green Campus):** cơ sở dữ liệu `campus` (tách biệt hoàn toàn với `carbon`), FORCE RLS cách ly nhiều đơn vị (`CAMPUS-CNTT` / `CAMPUS-MT`), Prefect flow `campus-hoat-dong`, giao diện web `/campus` và thẻ **Campus** đồng bộ trên app di động.
+- **Ánh xạ không gian H-P-D-I trên cả hai miền:**
+  - **[H] Con người (Human):** đăng nhập một lần Keycloak SSO + phân quyền PostgreSQL RLS (*Cán bộ HTX / Xã viên* ở Farm MRV; *Thành viên / Người duyệt đơn vị* ở Green Campus), web SvelteKit, app di động Flutter 3 thẻ và cổng kiểm chứng công khai `/kiem-chung`.
+  - **[P] Quy trình (Process):** quy trình Farm MRV (*đăng ký lô → đo → duyệt → cấp → bán*) và quy trình Green Campus (*gửi hành trình → Prefect → duyệt chéo → cộng điểm*) với rào chắn Poka-yoke chống sai ngay trong PostgreSQL (`UC0xx`, `UCP0x`) và duyệt chéo hai người.
+  - **[D] Dữ liệu (Data):** bản đồ GIS Sentinel-2/NDVI, phả hệ MRV & sổ cái Dolt băm SHA-256, dashboard Metabase (Farm MRV); Hộ chiếu Xanh, nhật ký hoạt động, tổng hợp theo đơn vị và xuất CSV (Green Campus).
+  - **[I] Trí tuệ số (Intelligence):** để sau MVP theo nguyên lý tiến hóa tuyến tính của mô hình H-P-D-I (chuẩn hóa `[H]`, `[P]`, `[D]` trước khi bổ sung AI/RAG dự báo; mọi đề xuất của AI sau này vẫn có người duyệt).
+- **`connectors/` & mở rộng Tầng 3:** Registry, người mua, ngân hàng là connector mô phỏng có hợp đồng OpenAPI, thay bằng hệ thống thật mà không sửa lõi; thêm miền nghiệp vụ mới theo chuẩn cắm–rút tại [`docs/viet-mien.md`](docs/viet-mien.md).
 
 ### Điểm nổi bật
 | Điểm nổi bật | Cụ thể |
 |---|---|
-| Dữ liệu mở, tái lập được | Ảnh Sentinel-2 từ danh mục STAC công khai, xử lý bằng GDAL/rasterio. Phương pháp ghi trong [`methodology/`](methodology/), có phiên bản và trích dẫn |
-| Mỗi con số truy được nguồn | Kết quả MRV lưu cảnh ảnh, ngày chụp, tỷ lệ mây, phiên bản phương pháp, người duyệt |
-| Sổ cái có phiên bản | Mỗi lần ghi kết quả MRV, cấp và bán là một commit Dolt có mã băm. SHA-256 từng bản ghi được tính lại khi tra cứu |
-| Chống sai ngay trong cơ sở dữ liệu | Từ chối lô chồng lấn (UC005), diện tích lệch bản đồ quá 10 % (UC004), từ chối kết quả mà không có lý do (UC015), người tạo tự duyệt lệnh bán (UC031) |
-| Duyệt hai người | Lệnh bán do một cán bộ tạo, cán bộ khác của hợp tác xã duyệt (theo Thông tư 11/2026/TT-BNNMT) |
-| Kiểm chứng công khai | Trang `/kiem-chung` và app di động tra sê-ri không cần tài khoản |
-| Web và app di động | Web SvelteKit + bản đồ MapLibre; app Flutter (Android + iOS) cho cán bộ và người tra cứu |
-| Cắm–rút miền nghiệp vụ | Thêm miền mới không sửa Tầng 1, có miền mẫu thủy sản ([`docs/viet-mien.md`](docs/viet-mien.md)) |
+| Kiến trúc đa miền & tái sử dụng lõi | Hai miền **Farm MRV** (`domains/carbon/`) và **Green Campus** (`domains/campus/`) dùng chung toàn bộ Tầng 1 (Keycloak, APISIX, PostGraphile, PostgreSQL, Prefect, OpenBao) mà không sửa mã lõi |
+| Cách ly dữ liệu đa miền & đa đơn vị (RLS) | Lược đồ `carbon` và `campus` tách biệt hoàn toàn (điểm xanh trường học không trộn vào tín chỉ thương mại); PostgreSQL **FORCE RLS** cách ly dữ liệu giữa các hợp tác xã và giữa các đơn vị (`CAMPUS-CNTT` vs `CAMPUS-MT`) |
+| Mở rộng cắm–rút không sửa lõi | Thêm miền mới chỉ cần thêm schema SQL, flow Prefect và giao diện mà không chạm `platform/` (có thêm miền mẫu thủy sản trong [`examples/`](examples/) và hướng dẫn [`docs/viet-mien.md`](docs/viet-mien.md)) |
+| Dữ liệu mở, tái lập được | Ảnh Sentinel-2 từ danh mục STAC công khai, xử lý bằng GDAL/rasterio; công thức MRV trong [`methodology/`](methodology/) và công thức `avoided_kg` Green Campus đều công khai, không làm đẹp số liệu (giữ dấu âm, giữ `NULL` khi thiếu baseline) |
+| Mỗi con số truy được nguồn & sổ cái Dolt | Kết quả MRV lưu cảnh ảnh, ngày chụp, tỷ lệ mây, phiên bản phương pháp, người duyệt; mỗi bước ghi commit Dolt có mã băm và kiểm lại SHA-256 khi tra cứu |
+| Chống sai & duyệt chéo hai người ngay trong CSDL | Chặn lô chồng lấn (`UC005`), lệch diện tích > 10 % (`UC004`), từ chối không lý do (`UC015` / `UCP05`), tự duyệt lệnh bán (`UC031`), tự duyệt hành động xanh (`UCP04`), sửa sau khi chốt (`UCP06`) và trùng khóa idempotency khác nội dung (`UCP08`) |
+| Kiểm chứng công khai | Trang `/kiem-chung` và app di động tra sê-ri / quét QR không cần tài khoản |
+| Đồng bộ Web & App di động (Android + iOS) | Web SvelteKit + MapLibre; app Flutter (Android APK & iOS TestFlight) có đủ 3 thẻ **Hợp tác xã · Campus · Kiểm chứng** |
 | Nguồn mở trọn vẹn | GPL-3.0-or-later; mọi thành phần bên thứ ba có giấy phép OSI hoặc chạy như dịch vụ riêng bằng image gốc |
 
 ## Giao diện ứng dụng
@@ -114,7 +128,20 @@ Bản MVP gồm một hệ sinh thái (rừng ngập mặn) và một khu vực 
 
 Ảnh dùng dữ liệu giả; ảnh nền chứa dữ liệu Copernicus Sentinel đã qua xử lý (2026). Chạy lại luồng demo trên máy mình: [`docs/demo/huong-dan-demo.md`](docs/demo/huong-dan-demo.md).
 
-**App di động (Flutter):** có hai thẻ. Thẻ "Hợp tác xã" (đăng nhập) hiện ví tín chỉ và lô đất; thẻ "Kiểm chứng" (không cần đăng nhập) cho gõ sê-ri hoặc quét QR. Mô tả từng màn: [`domains/carbon/di-dong/README.md`](domains/carbon/di-dong/README.md).
+**Miền Green Campus (`/campus` — Hộ chiếu hành động xanh):** dùng chung lõi đăng nhập Keycloak, APISIX, PostGraphile, PostgreSQL FORCE RLS và Prefect 3 nhưng tách biệt hoàn toàn dữ liệu với Farm MRV.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/campus/00-tong-quan.png" alt="Trang tổng quan Green Campus và thẻ tài khoản mẫu Đơn vị A/B"><br>1. Tổng quan Green Campus: thẻ Hộ chiếu Xanh, quy trình 4 bước và tài khoản mẫu hai đơn vị (Đơn vị A / Đơn vị B)</td>
+    <td width="50%"><img src="docs/images/campus/01-ghi-nhan.png" alt="Màn hình ghi nhận hành trình xanh và công thức avoided_kg"><br>2. Ghi nhận hành trình xanh: chọn phương tiện thực tế & baseline, tự ước lượng <code>avoided_kg</code> trung thực (giữ dấu âm, giữ NULL)</td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/campus/02-ho-chieu.png" alt="Hộ chiếu Xanh, tổng hợp đơn vị và nhật ký hoạt động"><br>3. Hộ chiếu & Tổng hợp đơn vị: điểm xanh cá nhân, CO₂ tránh phát thải, lọc trạng thái, xuất CSV và mã Prefect Run</td>
+    <td><img src="docs/images/campus/03-phe-duyet.png" alt="Hàng chờ phê duyệt chéo của Người duyệt đơn vị"><br>4. Hàng chờ Phê duyệt (Người duyệt đơn vị): duyệt chéo cộng +10 điểm hoặc từ chối kèm lý do, chặn tự duyệt</td>
+  </tr>
+</table>
+
+**App di động (Flutter — Android & iOS):** có **ba thẻ** đồng bộ với web: thẻ **Hợp tác xã** (ví tín chỉ, danh sách lô rừng, chi tiết kỳ đo vệ tinh), thẻ **Campus** (Hộ chiếu Xanh, gửi hành động xanh, lọc lịch sử và duyệt chéo +10 điểm) và thẻ **Kiểm chứng** (gõ sê-ri hoặc quét QR công khai không cần đăng nhập). Mô tả chi tiết: [`domains/carbon/di-dong/README.md`](domains/carbon/di-dong/README.md).
 
 <table>
   <tr>
@@ -134,22 +161,69 @@ Bản MVP gồm một hệ sinh thái (rừng ngập mặn) và một khu vực 
 <p align="center"><img src="docs/images/di-dong/demo-app.gif" alt="Luồng app di động: đăng nhập, ví tín chỉ, lô đất, kiểm chứng" width="300"><br>Luồng app trên iOS Simulator: đăng nhập → ví → lô → kiểm chứng (dữ liệu giả, chạy nhanh 1,5 lần)</p>
 
 ## Kiến trúc hệ thống
+```mermaid
+flowchart TB
+  subgraph USERS["Người dùng cuối"]
+    U1["Cán bộ HTX · Xã viên · Người tra cứu"]
+    U2["Sinh viên / Thành viên · Người duyệt đơn vị"]
+  end
+
+  subgraph T2["Tầng 2 · Hai miền nghiệp vụ độc lập (tách biệt schema & dữ liệu)"]
+    subgraph CARBON["domains/carbon/ · Farm MRV (schema carbon)"]
+      C_UI["Web GIS · App thẻ Hợp tác xã & Kiểm chứng · Metabase"]
+      C_LOG["MRV Engine Sentinel-2 · Ràng buộc UC0xx · Dịch vụ kiểm chứng"]
+    end
+    subgraph CAMPUS["domains/campus/ · Green Campus (schema campus)"]
+      G_UI["Web /campus · App thẻ Campus"]
+      G_LOG["Tính avoided_kg server-side · FORCE RLS · UCP01–UCP08"]
+    end
+  end
+
+  subgraph CN["connectors/ · Mở rộng Tầng 3 (OpenAPI mock)"]
+    CONN["Registry · Buyer · Bank"]
+  end
+
+  subgraph T1["Tầng 1 · Lõi mở headless dùng chung (platform/)"]
+    GW["Apache APISIX · API Gateway (JWT JWKS)"]
+    CORE["Keycloak SSO · OpenBao · PostgreSQL + PostGIS · PostGraphile v5"]
+    FLOW["Prefect 3 · Valkey · Versity S3 + STAC + TiTiler · Dolt"]
+  end
+
+  U1 --> CARBON
+  U2 --> CAMPUS
+  CARBON & CAMPUS --> GW
+  CARBON --> CONN
+  GW --> CORE & FLOW
+```
+
+<details>
+<summary>Sơ đồ minh họa kiến trúc gốc của miền Farm MRV (v0.5)</summary>
+
 ![Sơ đồ kiến trúc hai tầng của CarbonFarm OS](docs/images/kien-truc.webp)
+
+</details>
 
 | Lớp | Thành phần |
 |---|---|
 | Người dùng | Web (SvelteKit), app di động (Flutter), trang kiểm chứng công khai, dashboard Metabase |
 | Gateway | APISIX: kiểm JWT của Keycloak bằng JWKS; riêng `/kiem-chung/api` công khai, giới hạn tần suất |
 | Tầng 1 | Keycloak, OpenBao, PostgreSQL + PostGIS + PostGraphile, Versity S3 + STAC + TiTiler, Prefect, Valkey, Dolt |
-| Tầng 2 | Lược đồ `carbon` (bảng, RLS, ràng buộc UC0xx), MRV engine Python, dịch vụ kiểm chứng sổ cái |
+| Tầng 2 | Hai miền độc lập: `domains/carbon/` (lược đồ `carbon`, ràng buộc UC0xx, MRV engine Python, dịch vụ kiểm chứng sổ cái) và `domains/campus/` (lược đồ `campus`, FORCE RLS theo đơn vị, Prefect flow `campus-hoat-dong`) |
 | Connector | Registry, Buyer, Bank mô phỏng (FastAPI, OpenAPI) |
 
-**Luồng xử lý chính:**
+**Luồng xử lý chính — Miền Farm MRV:**
 1. Cán bộ vẽ lô trên bản đồ. Web gọi GraphQL `/graphql`, PostgreSQL kiểm hình học, diện tích, chồng lấn và quyền (RLS) rồi mới ghi.
 2. Cán bộ yêu cầu đo một kỳ. Prefect chạy flow MRV: tìm cảnh Sentinel-2 qua STAC, tính NDVI, ước lượng CO₂e theo [`methodology/`](methodology/), lưu COG lên S3, rồi chờ cán bộ duyệt.
 3. Kết quả được duyệt thì ghi sổ cái Dolt. Cán bộ đề nghị cấp, MRV engine gọi Registry Connector để nhận dải sê-ri, ghi sổ cái, rồi ghi vào ví hợp tác xã.
 4. Lệnh bán được cán bộ thứ hai duyệt. Buyer Connector nhận đơn, Registry chuyển quyền sở hữu, Bank Connector ghi có. Giao dịch được ghi sổ cái và trừ khỏi ví.
 5. Ai cũng tra được sê-ri hoặc commit qua `/kiem-chung`: hệ thống đọc sổ cái, tính lại SHA-256, hiện chuỗi bản ghi.
+
+**Luồng xử lý chính — Miền Green Campus:**
+1. Thành viên đăng nhập qua Keycloak SSO (OIDC PKCE), chọn chiến dịch, phương tiện thực tế, phương tiện thay thế (baseline) và quãng đường trên web `/campus` hoặc thẻ **Campus** trên app di động.
+2. PostGraphile gọi hàm `campusGuiHoatDong` vào lược đồ `campus`: PostgreSQL tự tính `avoided_kg = km × (baseline − actual)` bằng kiểu `numeric` (giữ dấu âm, giữ `NULL` khi thiếu baseline), kiểm khóa chống trùng (`khoaTrung`, trả `UCP08` nếu trùng khóa nhưng khác nội dung) và lưu ở trạng thái `cho_duyet` (chưa cộng điểm).
+3. Cầu nối Prefect chạy deployment `campus-hoat-dong/campus`, gắn `flow_run_id` và cập nhật `workflow_trang_thai` (`cho_chay` → `da_ghi_nhan`, rồi `da_chot` sau khi duyệt/từ chối) mà không giữ worker chờ vô hạn.
+4. Người duyệt khác trong cùng đơn vị (được cách ly theo tenant bởi PostgreSQL FORCE RLS; chặn tự duyệt `UCP04`, bắt buộc lý do khi từ chối `UCP05`, khóa sửa sau chốt `UCP06`) phê duyệt hoặc từ chối qua `campusDuyetHoatDongFn` (khóa `pg_advisory_xact_lock` chống race condition).
+5. Hoạt động được duyệt sẽ cộng **+10 điểm xanh** vào Hộ chiếu Xanh (`campus.su_kien_diem`, `UNIQUE(hoat_dong_id)`), cập nhật tổng hợp đơn vị và cho phép xuất CSV — tách biệt hoàn toàn với tín chỉ thương mại ở lược đồ `carbon`.
 
 Chi tiết: [`docs/architecture.md`](docs/architecture.md). Các quyết định kiến trúc: [`docs/adr/`](docs/adr/).
 
@@ -246,7 +320,7 @@ Mọi dịch vụ chạy bằng image gốc, có ghim phiên bản. Phiên bản
 | Tầng 1 · Dữ liệu | PostgreSQL 17 + PostGIS + pgSTAC | Dữ liệu có cấu trúc, không gian, danh mục STAC | PostgreSQL License / GPL-2.0-or-later / MIT |
 | Tầng 1 · API | PostGraphile 5.1.5 | API GraphQL tự sinh từ PostgreSQL, quyền bằng RLS | MIT |
 | Tầng 1 · Lưu trữ | Versity S3 Gateway 1.10.0, stac-fastapi-pgstac 7.2.0, TiTiler 2.4.0 | Ảnh COG, danh mục STAC, tile bản đồ | Apache-2.0 / MIT / MIT |
-| Tầng 1 · Workflow | Prefect 3.9.0 | Flow MRV có bước chờ duyệt | Apache-2.0 |
+| Tầng 1 · Workflow | Prefect 3.9.0 | Flow MRV có bước chờ duyệt và flow `campus-hoat-dong` cho Green Campus | Apache-2.0 |
 | Tầng 1 · Sự kiện | Valkey 9.1.3 | Event bus (Streams) | BSD-3-Clause |
 | Tầng 1 · Sổ cái | Dolt 2.6.1 | Sổ cái có phiên bản, mỗi lần ghi là một commit có mã băm | Apache-2.0 |
 | Tầng 2 · MRV | Python: rasterio + GDAL, numpy, psycopg, PyMySQL, boto3 | Ước lượng carbon, ghi sổ cái | Mã dự án GPL-3.0-or-later; thư viện BSD-3-Clause, LGPL-3.0, MIT, Apache-2.0 |
@@ -286,6 +360,7 @@ Sau khi chạy:
 | Địa chỉ | Nội dung |
 |---|---|
 | http://localhost:9080/ | Web: trang chủ, đăng nhập cán bộ, bản đồ lô đất, MRV, ví và lệnh bán |
+| http://localhost:9080/campus | Green Campus: Hộ chiếu Xanh, gửi hành động xanh và phê duyệt chéo |
 | http://localhost:9080/kiem-chung | Tra tín chỉ trên sổ cái, không cần tài khoản |
 | http://127.0.0.1:3001/ | Dashboard hợp tác xã (Metabase OSS) |
 
