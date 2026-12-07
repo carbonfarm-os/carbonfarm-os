@@ -377,7 +377,7 @@ After start-up:
 ### Mobile app
 The Flutter mobile app (Android + iOS) points to the public demo `https://carbonfarm.dzfullstack.com` by default and includes **3 tabs**: **Hợp tác xã** (credit wallet, plots, satellite MRV periods), **Campus** (Green Passport, green-trip submission, history filter and cross-approval +10 points synced with `/campus`), and **Kiểm chứng** (QR scan / public ledger verification without login).
 
-- **Android (APK):** download `carbonfarm-0.10.0.apk` (with `SHA256SUMS`) from the [latest GitHub Release](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
+- **Android (APK):** download `carbonfarm-0.11.0.apk` (with `SHA256SUMS`) from the [latest GitHub Release](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
 - **iOS (TestFlight Public Beta):** install on iPhone/iPad via the approved [TestFlight Public Link](https://testflight.apple.com/join/1wwSv6e2).
 - **Build it yourself:**
 
@@ -404,7 +404,7 @@ All public deployments (fake sample data):
 | **Web · Farm MRV** | https://carbonfarm.dzfullstack.com | Sentinel-2/OSM plot map, MRV, credit wallet, sale orders |
 | **Web · Green Campus** | https://carbonfarm.dzfullstack.com/campus | Green Passport, green actions, +10 pt cross-approval (`campus` schema) |
 | **Public verification** | https://carbonfarm.dzfullstack.com/kiem-chung | Dolt ledger serial/commit lookup, no account required |
-| **Android App (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | `carbonfarm-0.10.0.apk` + `SHA256SUMS` (3 tabs: Cooperative, Campus, Verify) |
+| **Android App (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | `carbonfarm-0.11.0.apk` + `SHA256SUMS` (3 tabs: Cooperative, Campus, Verify) |
 | **iOS App (TestFlight)** | https://testflight.apple.com/join/1wwSv6e2 | Approved Public Beta via Apple TestFlight |
 | **Documentation** | https://carbonfarm-os.github.io/carbonfarm-os/ | Searchable Starlight docs (Vietnamese) |
 
