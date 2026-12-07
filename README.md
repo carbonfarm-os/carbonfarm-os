@@ -377,7 +377,7 @@ Sau khi chạy:
 ### App di động
 App di động Flutter (Android + iOS) mặc định kết nối tới bản demo công khai `https://carbonfarm.dzfullstack.com` và có đầy đủ **3 thẻ**: **Hợp tác xã** (ví tín chỉ, lô đất, kỳ đo), **Campus** (Hộ chiếu Xanh, gửi hành động xanh, duyệt chéo +10 điểm đồng bộ với web) và **Kiểm chứng** (quét QR / tra cứu sổ cái không cần đăng nhập).
 
-- **Android (APK):** tải trực tiếp tệp `carbonfarm-0.10.0.apk` (kèm `SHA256SUMS`) tại [GitHub Release mới nhất](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
+- **Android (APK):** tải trực tiếp tệp `carbonfarm-0.11.0.apk` (kèm `SHA256SUMS`) tại [GitHub Release mới nhất](https://github.com/carbonfarm-os/carbonfarm-os/releases/latest).
 - **iOS (TestFlight Public Beta):** cài trực tiếp trên iPhone/iPad qua [TestFlight Public Link](https://testflight.apple.com/join/1wwSv6e2) (đã được Apple duyệt).
 - **Tự build:**
 
@@ -404,7 +404,7 @@ Tất cả các môi trường triển khai công khai (dữ liệu mẫu giả)
 | **Web · Farm MRV** | https://carbonfarm.dzfullstack.com | Bản đồ lô rừng Sentinel-2/OSM, MRV, ví tín chỉ, lệnh bán |
 | **Web · Green Campus** | https://carbonfarm.dzfullstack.com/campus | Hộ chiếu Xanh, gửi hành động xanh, duyệt chéo +10 điểm (schema `campus`) |
 | **Kiểm chứng công khai** | https://carbonfarm.dzfullstack.com/kiem-chung | Tra cứu sê-ri / commit sổ cái Dolt, không cần tài khoản |
-| **App Android (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | Tệp `carbonfarm-0.10.0.apk` kèm `SHA256SUMS` (3 thẻ: Hợp tác xã, Campus, Kiểm chứng) |
+| **App Android (APK)** | https://github.com/carbonfarm-os/carbonfarm-os/releases/latest | Tệp `carbonfarm-0.11.0.apk` kèm `SHA256SUMS` (3 thẻ: Hợp tác xã, Campus, Kiểm chứng) |
 | **App iOS (TestFlight)** | https://testflight.apple.com/join/1wwSv6e2 | Bản Public Beta đã duyệt, cài qua ứng dụng TestFlight của Apple |
 | **Trang tài liệu** | https://carbonfarm-os.github.io/carbonfarm-os/ | Tài liệu Starlight có tìm kiếm |
 
