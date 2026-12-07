@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.11.0](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.10.0...v0.11.0) (2026-12-07)
+
+
+### Tính năng mới
+
+* **di-dong:** bổ sung đầy đủ phân hệ Green Campus đồng bộ với web (0.10.0+4) ([#148](https://github.com/carbonfarm-os/carbonfarm-os/issues/148)) ([84fd114](https://github.com/carbonfarm-os/carbonfarm-os/commit/84fd11434d05ce496149b95b7fceee90c6b91475))
+
+
+### Sửa lỗi
+
+* **di-dong:** bổ sung NSPhotoLibraryUsageDescription cho iOS TestFlight (ITMS-90683) và nâng bản 0.10.0+2 ([#144](https://github.com/carbonfarm-os/carbonfarm-os/issues/144)) ([e129c18](https://github.com/carbonfarm-os/carbonfarm-os/commit/e129c18a9ceb7daca78d7bbeb4cfbf540e5726c7))
+* **di-dong:** dùng promptValues=['login'] thay vì additionalParameters['prompt'] cho AppAuth Android ([#147](https://github.com/carbonfarm-os/carbonfarm-os/issues/147)) ([f11afe9](https://github.com/carbonfarm-os/carbonfarm-os/commit/f11afe937c8a04159528a2d7aabf4dd7b50f4ff1))
+* **di-dong:** gỡ taskAffinity rỗng trên Android và thêm prompt=login để sửa lỗi đăng nhập OIDC ([#146](https://github.com/carbonfarm-os/carbonfarm-os/issues/146)) ([9541dbe](https://github.com/carbonfarm-os/carbonfarm-os/commit/9541dbe688540e6d0f7ffac3ab8c7138ee348fd3))
+
+
+### Tài liệu
+
+* bổ sung Green Campus, app 3 thẻ và bảng link triển khai (Web/APK/iOS TestFlight) ([#149](https://github.com/carbonfarm-os/carbonfarm-os/issues/149)) ([12cc2e0](https://github.com/carbonfarm-os/carbonfarm-os/commit/12cc2e0a1acf118ab23153ab2f23020f2015e080))
+* cập nhật README đa miền Farm MRV & Green Campus kèm ảnh giao diện ([#150](https://github.com/carbonfarm-os/carbonfarm-os/issues/150)) ([07d6223](https://github.com/carbonfarm-os/carbonfarm-os/commit/07d62233a5acc3c07964c9bf1f8cb6fe4f87a4bf))
+
 ## [0.10.0](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.9.0...v0.10.0) (2026-12-03)
 
 
