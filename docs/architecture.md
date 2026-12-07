@@ -2,18 +2,18 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # Kiến trúc · Architecture
 
-> Bản khung tuần 30/10/2026. Mỗi thay đổi lớn ghi thành ADR trong `docs/adr/`.
+> Cập nhật mới nhất: 07/12/2026 (`v0.11.0`). Mỗi thay đổi lớn ghi thành ADR trong `docs/adr/`.
 
 ## 1. Mô hình kiến trúc hai tầng (DX-OS Open-Core)
 
 Hệ thống tuân thủ chặt chẽ đề bài OLP PMNM 2026 về kiến trúc DX-OS Open-Core:
-- **Tầng 1 – Nền tảng Dịch vụ Lõi số (`platform/`):** Chạy ở chế độ Headless (không có giao diện người dùng cuối, chỉ có API và UI quản trị kỹ thuật), độc lập hoàn toàn với nghiệp vụ carbon. Cung cấp đầy đủ 4 năng lực cốt lõi bắt buộc: Định danh SSO/MFA, API Gateway, Dữ liệu cấu trúc/phi cấu trúc, và Workflow Engine; kết hợp Quản lý bí mật, Event bus và Sổ cái phiên bản.
-- **Tầng 2 – Không gian Năng lực số (`domains/carbon/`):** Ứng dụng minh họa hoàn chỉnh theo chuẩn **H-P-D-I**:
-  - **[H] Con người:** Web SvelteKit, App di động Flutter, Cổng kiểm chứng độc lập `/kiem-chung`.
-  - **[P] Quy trình:** Tự động hóa đo lường MRV qua Prefect, luân chuyển phê duyệt hai cấp theo Thông tư 11/2026/TT-BNNMT, rào chắn Poka-yoke chặn sai từ CSDL.
-  - **[D] Dữ liệu:** Bản đồ WebGIS MapLibre, phả hệ viễn thám, Sổ cái Dolt bất biến, Dashboard Metabase OSS.
-  - **[I] Trí tuệ số:** Ước lượng sinh khối carbon và tán rừng từ dữ liệu vệ tinh Sentinel-2 theo phương pháp luận IPCC Tier 1.
-- **Kết nối mở rộng Tầng 3 (Hệ sinh thái cắm–rút):** Thư mục `connectors/` (mô phỏng Registry quốc gia, Sàn giao dịch Buyer, Ngân hàng thanh toán qua hợp đồng OpenAPI) và quy chế cắm–rút miền nghiệp vụ (`domains/`) sẵn sàng kết nối sang Tầng 3 (Kinh doanh số ngành dọc) mà không sửa đổi Tầng 1.
+- **Tầng 1 – Nền tảng Dịch vụ Lõi số (`platform/`):** Chạy ở chế độ Headless (không có giao diện người dùng cuối, chỉ có API và UI quản trị kỹ thuật), độc lập hoàn toàn với nghiệp vụ của các miền. Cung cấp đầy đủ 4 năng lực cốt lõi bắt buộc: Định danh SSO/MFA, API Gateway, Dữ liệu cấu trúc/phi cấu trúc, và Workflow Engine; kết hợp Quản lý bí mật, Event bus và Sổ cái phiên bản.
+- **Tầng 2 – Hai miền nghiệp vụ độc lập trên cùng Tầng 1 (`domains/carbon/` và `domains/campus/`), ánh xạ theo chuẩn H-P-D-I:**
+  - **[H] Con người:** Keycloak SSO + PostgreSQL RLS cho cả hai miền (*Cán bộ HTX / Xã viên* ở Farm MRV; *Thành viên / Người duyệt đơn vị* ở Green Campus), Web SvelteKit (`/` và `/campus`), App di động Flutter 3 thẻ (**Hợp tác xã · Campus · Kiểm chứng**), Cổng kiểm chứng độc lập `/kiem-chung`.
+  - **[P] Quy trình:** Tự động hóa đo lường MRV qua Prefect, phê duyệt hai cấp theo Thông tư 11/2026/TT-BNNMT và rào chắn Poka-yoke trong PostgreSQL (`UC0xx`); luồng Green Campus (`campus-hoat-dong/campus`) và duyệt chéo hai người cùng đơn vị (`UCP01–UCP08`, khóa `pg_advisory_xact_lock`).
+  - **[D] Dữ liệu:** Bản đồ WebGIS MapLibre (Sentinel-2 Cloudless/OSM + lớp NDVI), phả hệ viễn thám, Sổ cái Dolt bất biến băm SHA-256, Dashboard Metabase OSS (`carbon_bao_cao`); lược đồ `campus` tách biệt hoàn toàn với `carbon`, `FORCE RLS` đa đơn vị (`CAMPUS-CNTT` / `CAMPUS-MT`), Hộ chiếu Xanh và xuất CSV.
+  - **[I] Trí tuệ số:** Chủ động để sau MVP theo nguyên lý tiến hóa tuyến tính của H-P-D-I (chuẩn hóa `[H]`, `[P]`, `[D]` sạch trước khi bổ sung AI/RAG giải thích kết quả MRV; mọi đề xuất AI sau này đều có người duyệt).
+- **Kết nối mở rộng Tầng 3 (Hệ sinh thái cắm–rút):** Thư mục `connectors/` (mô phỏng Registry quốc gia, Sàn giao dịch Buyer, Ngân hàng thanh toán qua hợp đồng OpenAPI) và quy chế cắm–rút miền nghiệp vụ (`domains/`, kèm miền mở rộng `domains/campus/` và miền mẫu `examples/mien-mau-thuy-san/`) sẵn sàng mở rộng mà không sửa đổi Tầng 1.
 
 ![Sơ đồ kiến trúc CarbonFarm OS: người dùng, Tầng 2 miền carbon, connector mô phỏng, API Gateway APISIX, Tầng 1 nền tảng headless](images/kien-truc.webp)
 

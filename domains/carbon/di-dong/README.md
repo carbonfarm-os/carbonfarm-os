@@ -2,11 +2,12 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 # App di động CarbonFarm
 
-App Flutter (Android + iOS) cho miền carbon (Tầng 2). App chỉ gọi API có sẵn của gateway và không có backend riêng. Lý do chọn Flutter và phạm vi: [ADR 0009](../../../docs/adr/0009-app-di-dong-flutter.md).
+App Flutter (Android + iOS) cho CarbonFarm OS (Tầng 2), đồng bộ cả hai miền **Farm MRV** và **Green Campus**. App chỉ gọi API có sẵn của gateway và không có backend riêng. Lý do chọn Flutter và phạm vi: [ADR 0009](../../../docs/adr/0009-app-di-dong-flutter.md).
 
-| Màn hình | Ai dùng | API |
+| Màn hình (3 thẻ) | Ai dùng | API |
 |---|---|---|
-| **Hợp tác xã**: ví tín chỉ (đã cấp, đã bán, trong ví), danh sách lô đất, chi tiết lô và các kỳ đo MRV | Cán bộ hợp tác xã (xã viên chỉ xem) | `POST /graphql` với token Keycloak; quyền theo RLS |
+| **Hợp tác xã**: ví tín chỉ (đã cấp, đã bán, trong ví), danh sách lô đất, chi tiết lô và các kỳ đo MRV | Cán bộ hợp tác xã (xã viên chỉ xem) | `POST /graphql` với token Keycloak; quyền theo RLS (`carbon`) |
+| **Campus**: Hộ chiếu Xanh, ghi nhận hành trình xanh, lọc lịch sử và phê duyệt chéo `+10 điểm` đồng bộ với web `/campus` | Thành viên & Người duyệt đơn vị (`CAMPUS-CNTT` / `CAMPUS-MT`) | `POST /graphql` với token Keycloak; quyền theo FORCE RLS (`campus`) |
 | **Kiểm chứng**: gõ sê-ri hoặc quét QR, xem chuỗi bản ghi sổ cái và SHA-256 khớp hay không | Ai cũng dùng được, không cần đăng nhập | `GET /kiem-chung/api/seri/...` |
 
 Đăng nhập dùng OIDC Authorization Code + PKCE qua trình duyệt hệ thống, trang Keycloak tiếng Việt, client công khai `carbon-di-dong` (`domains/carbon/keycloak/client-di-dong.json`). App không thấy mật khẩu.
@@ -77,12 +78,12 @@ Muốn APK hay bản iOS trỏ tới gateway khác thì thêm `--dart-define=API
 ## Cấu trúc
 ```text
 lib/
-├── main.dart              # app, hai thẻ: Hợp tác xã · Kiểm chứng
+├── main.dart              # app, ba thẻ: Hợp tác xã · Campus · Kiểm chứng
 ├── cau_hinh.dart          # API_URL, client Keycloak, đường quay về
 ├── dang_nhap.dart         # phiên Keycloak (AppAuth), token, đăng xuất
 ├── giao_dien.dart         # màu thương hiệu #0b6351, chữ to, khung báo lỗi
-├── api/                   # graphql.dart, hop_tac_xa.dart, kiem_chung.dart, loi.dart
-└── man_hinh/              # hop_tac_xa.dart, chi_tiet_lo.dart, kiem_chung.dart, quet_qr.dart
+├── api/                   # graphql.dart, hop_tac_xa.dart, campus.dart, kiem_chung.dart, loi.dart
+└── man_hinh/              # hop_tac_xa.dart, chi_tiet_lo.dart, campus.dart, kiem_chung.dart, quet_qr.dart
 test/                      # api_test.dart, man_hinh_test.dart, du_lieu_gia.dart
 ```
 
