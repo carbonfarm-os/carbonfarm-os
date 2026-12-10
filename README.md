@@ -76,7 +76,7 @@ Chuyển đổi số xanh ở cấp cộng đồng cần một nền tảng lõi
 | Người phát triển | Lõi DX-OS | Tái sử dụng Tầng 1 để cắm thêm miền nghiệp vụ mới hoặc thay connector mô phỏng bằng hệ thống thật mà không sửa lõi |
 
 ## Giải pháp
-CarbonFarm OS áp dụng kiến trúc **DX-OS Open-Core hai tầng**: xây dựng **một lõi Tầng 1 dùng chung** (Keycloak SSO, Apache APISIX, OpenBao, PostgreSQL + PostGIS, PostGraphile v5, Prefect 3, Valkey, Dolt) và cắm song song **hai miền nghiệp vụ độc lập** ở Tầng 2:
+CarbonFarm OS áp dụng kiến trúc **DX-OS Open-Core ba tầng**: xây dựng **một lõi Tầng 1 dùng chung** (Keycloak SSO, Apache APISIX, OpenBao, PostgreSQL + PostGIS, PostGraphile v5, Prefect 3, Valkey, Dolt), cắm song song **hai miền nghiệp vụ độc lập** ở Tầng 2, và mở rộng hệ sinh thái ở Tầng 3 qua các connector chuẩn OpenAPI (`connectors/`) cùng mẫu cắm–rút miền mới (`examples/`):
 
 1. **Miền Farm MRV (`domains/carbon/`, lược đồ `carbon`):** số hóa hợp tác xã rừng ngập mặn — quản lý xã viên, lô đất, ước lượng carbon từ ảnh vệ tinh Sentinel-2 theo phương pháp có phiên bản, duyệt MRV, ghi sổ cái Dolt bất biến, cấp tín chỉ và bán theo nguyên tắc 2 người:
    - **đăng ký lô đất → ước lượng carbon từ ảnh Sentinel-2 → duyệt MRV → cấp tín chỉ vào ví → bán (2 cán bộ duyệt) → kiểm chứng công khai trên sổ cái**
@@ -85,17 +85,17 @@ CarbonFarm OS áp dụng kiến trúc **DX-OS Open-Core hai tầng**: xây dựn
 
 Bản MVP dùng **dữ liệu mẫu giả** cho cả hợp tác xã và đơn vị trường học. Đề xuất đầy đủ: [`docs/de-xuat.md`](docs/de-xuat.md) và [`docs/campus.md`](docs/campus.md).
 
-### Mô hình hai tầng và không gian H-P-D-I
+### Mô hình ba tầng và không gian H-P-D-I
 - **Tầng 1 – `platform/` (headless):** dịch vụ lõi tổng quát, không chứa nghiệp vụ riêng của miền nào. Gồm đăng nhập một lần (Keycloak), API Gateway (APISIX), quản lý bí mật (OpenBao), dữ liệu có cấu trúc & không gian (PostgreSQL + PostGIS + PostGraphile v5), lưu trữ ảnh (Versity S3 + STAC + TiTiler), điều phối quy trình (Prefect 3), event bus (Valkey) và sổ cái có phiên bản (Dolt).
 - **Tầng 2 – Hai miền nghiệp vụ độc lập cắm trên cùng Tầng 1:**
   - **`domains/carbon/` (Farm MRV):** cơ sở dữ liệu `carbon`, MRV engine Python, web GIS, app di động Flutter (3 thẻ) và dashboard Metabase.
   - **`domains/campus/` (Green Campus):** cơ sở dữ liệu `campus` (tách biệt hoàn toàn với `carbon`), FORCE RLS cách ly nhiều đơn vị (`CAMPUS-CNTT` / `CAMPUS-MT`), Prefect flow `campus-hoat-dong`, giao diện web `/campus` và thẻ **Campus** đồng bộ trên app di động.
+- **Tầng 3 – `connectors/` & hệ sinh thái mở rộng:** Registry, người mua, ngân hàng là các connector chuẩn OpenAPI, thay bằng hệ thống thật mà không sửa lõi; thêm miền nghiệp vụ mới theo chuẩn cắm–rút tại [`docs/viet-mien.md`](docs/viet-mien.md) và miền mẫu [`examples/mien-mau-thuy-san/`](examples/mien-mau-thuy-san/).
 - **Ánh xạ không gian H-P-D-I trên cả hai miền:**
   - **[H] Con người (Human):** đăng nhập một lần Keycloak SSO + phân quyền PostgreSQL RLS (*Cán bộ HTX / Xã viên* ở Farm MRV; *Thành viên / Người duyệt đơn vị* ở Green Campus), web SvelteKit, app di động Flutter 3 thẻ và cổng kiểm chứng công khai `/kiem-chung`.
   - **[P] Quy trình (Process):** quy trình Farm MRV (*đăng ký lô → đo → duyệt → cấp → bán*) và quy trình Green Campus (*gửi hành trình → Prefect → duyệt chéo → cộng điểm*) với rào chắn Poka-yoke chống sai ngay trong PostgreSQL (`UC0xx`, `UCP0x`) và duyệt chéo hai người.
   - **[D] Dữ liệu (Data):** bản đồ GIS Sentinel-2/NDVI, phả hệ MRV & sổ cái Dolt băm SHA-256, dashboard Metabase (Farm MRV); Hộ chiếu Xanh, nhật ký hoạt động, tổng hợp theo đơn vị và xuất CSV (Green Campus).
   - **[I] Trí tuệ số (Intelligence):** để sau MVP theo nguyên lý tiến hóa tuyến tính của mô hình H-P-D-I (chuẩn hóa `[H]`, `[P]`, `[D]` trước khi bổ sung AI/RAG dự báo; mọi đề xuất của AI sau này vẫn có người duyệt).
-- **`connectors/` & mở rộng Tầng 3:** Registry, người mua, ngân hàng là connector mô phỏng có hợp đồng OpenAPI, thay bằng hệ thống thật mà không sửa lõi; thêm miền nghiệp vụ mới theo chuẩn cắm–rút tại [`docs/viet-mien.md`](docs/viet-mien.md).
 
 ### Điểm nổi bật
 | Điểm nổi bật | Cụ thể |
@@ -179,7 +179,7 @@ flowchart TB
     end
   end
 
-  subgraph CN["connectors/ · Mở rộng Tầng 3 (OpenAPI mock)"]
+  subgraph CN["Tầng 3 · connectors/ & Mở rộng (OpenAPI)"]
     CONN["Registry · Buyer · Bank"]
   end
 
@@ -199,7 +199,7 @@ flowchart TB
 <details>
 <summary>Sơ đồ minh họa kiến trúc gốc của miền Farm MRV (v0.5)</summary>
 
-![Sơ đồ kiến trúc hai tầng của CarbonFarm OS](docs/images/kien-truc.webp)
+![Sơ đồ minh họa kiến trúc gốc của CarbonFarm OS (v0.5)](docs/images/kien-truc.webp)
 
 </details>
 
@@ -209,7 +209,7 @@ flowchart TB
 | Gateway | APISIX: kiểm JWT của Keycloak bằng JWKS; riêng `/kiem-chung/api` công khai, giới hạn tần suất |
 | Tầng 1 | Keycloak, OpenBao, PostgreSQL + PostGIS + PostGraphile, Versity S3 + STAC + TiTiler, Prefect, Valkey, Dolt |
 | Tầng 2 | Hai miền độc lập: `domains/carbon/` (lược đồ `carbon`, ràng buộc UC0xx, MRV engine Python, dịch vụ kiểm chứng sổ cái) và `domains/campus/` (lược đồ `campus`, FORCE RLS theo đơn vị, Prefect flow `campus-hoat-dong`) |
-| Connector | Registry, Buyer, Bank mô phỏng (FastAPI, OpenAPI) |
+| Tầng 3 | `connectors/`: Registry, Buyer, Bank chuẩn OpenAPI (FastAPI); chuẩn cắm–rút miền mới (`examples/`) |
 
 **Luồng xử lý chính — Miền Farm MRV:**
 1. Cán bộ vẽ lô trên bản đồ. Web gọi GraphQL `/graphql`, PostgreSQL kiểm hình học, diện tích, chồng lấn và quyền (RLS) rồi mới ghi.
@@ -420,7 +420,7 @@ Trang tài liệu (có tìm kiếm): https://carbonfarm-os.github.io/carbonfarm-
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Quy trình đóng góp, môi trường dev |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Quy tắc ứng xử |
 | [`docs/de-xuat.md`](docs/de-xuat.md) | Đề xuất: bài toán, phạm vi MVP |
-| [`docs/architecture.md`](docs/architecture.md) | Kiến trúc hai tầng, sơ đồ |
+| [`docs/architecture.md`](docs/architecture.md) | Kiến trúc ba tầng, sơ đồ |
 | [`docs/adr/`](docs/adr/) | Các quyết định kiến trúc (ADR 0001–0009) |
 | [`methodology/`](methodology/) | Phương pháp ước lượng carbon có phiên bản |
 | [`connectors/README.md`](connectors/README.md) | Connector mô phỏng và hợp đồng OpenAPI (API) |
