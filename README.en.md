@@ -78,24 +78,24 @@ Community-scale green digital transformation needs a shared open-core platform i
 | Developer | DX-OS Core | Reuse Tier 1 to plug in new business domains or swap mock connectors without editing core services |
 
 ## Solution
-CarbonFarm OS implements a **two-tier DX-OS Open-Core architecture**: one shared **Tier 1 headless core** (Keycloak SSO, Apache APISIX, OpenBao, PostgreSQL + PostGIS, PostGraphile v5, Prefect 3, Valkey, Dolt) serving **two independent Tier 2 business domains**:
+CarbonFarm OS implements a **three-tier DX-OS Open-Core architecture**: one shared **Tier 1 headless core** (Keycloak SSO, Apache APISIX, OpenBao, PostgreSQL + PostGIS, PostGraphile v5, Prefect 3, Valkey, Dolt), **two independent Tier 2 business domains**, and **Tier 3 ecosystem extensions** via OpenAPI connectors (`connectors/`) and plug-in domain templates (`examples/`):
 
 1. **Farm MRV (`domains/carbon/`, `carbon` schema):** digitises mangrove cooperatives — plot registration, Sentinel-2 satellite MRV, officer review, Dolt ledger commits, Registry issuance, and two-person sale approval:
    - **register plot → Sentinel-2 MRV → review & Dolt commit → issue credits → two-officer sale → public verification**
 2. **Green Campus (`domains/campus/`, `campus` schema):** digitises a **Green Action Passport** for universities — server-side `avoided_kg = km × (baseline − actual)` (preserving negatives and `NULL`), Prefect 3 workflow tracking, two-person cross-approval, and **+10 green points**, **completely isolated from commercial Farm MRV credits**:
    - **log green trip → Prefect workflow → peer cross-approval (anti-self-approval) → +10 points & Green Passport update**
 
-### Two tiers and the H-P-D-I space
+### Three tiers and the H-P-D-I space
 - **Tier 1 – `platform/` (headless):** generic core services with no domain logic (Keycloak, APISIX, OpenBao, PostgreSQL + PostGIS + PostGraphile v5, Versity S3 + STAC + TiTiler, Prefect 3, Valkey, Dolt).
 - **Tier 2 – Two independent domains on the same core:**
   - **`domains/carbon/` (Farm MRV):** `carbon` schema, Python MRV engine, GIS web app, Flutter mobile app (3 tabs), and Metabase dashboard.
   - **`domains/campus/` (Green Campus):** isolated `campus` schema, PostgreSQL FORCE RLS multi-tenant isolation (`CAMPUS-CNTT` / `CAMPUS-MT`), Prefect `campus-hoat-dong` flow, `/campus` web portal, and synced **Campus** tab in the mobile app.
+- **Tier 3 – `connectors/` & ecosystem extensibility:** Registry, buyer and bank are OpenAPI connectors replaceable by real systems without changing the core; new business domains plug in via [`docs/viet-mien.md`](docs/viet-mien.md) and [`examples/mien-mau-thuy-san/`](examples/mien-mau-thuy-san/).
 - **H-P-D-I mapping across both domains:**
   - **[H] Human:** Keycloak SSO + PostgreSQL RLS role separation (*Cooperative officers / Members* in Farm MRV; *Students / Unit reviewers* in Green Campus), SvelteKit web app, 3-tab Flutter mobile app, and public verification portal `/kiem-chung`.
   - **[P] Process:** Farm MRV (*plot registration → measurement → review → issuance → sale*) and Green Campus (*log trip → Prefect → cross-approval → +10 points*) with database-enforced Poka-yoke constraints (`UC0xx`, `UCP0x`) and four-eyes approval.
   - **[D] Data:** Sentinel-2/NDVI GIS maps, MRV lineage & Dolt SHA-256 ledger, Metabase dashboard (Farm MRV); Green Passport, activity log, unit aggregates & CSV export (Green Campus).
   - **[I] Intelligence:** deferred until after the MVP following the H-P-D-I linear evolution principle (standardising `[H]`, `[P]`, and `[D]` first before adding AI/RAG forecasting; future AI suggestions still require human review).
-- **`connectors/` & Tier 3 extensibility:** Registry, buyer and bank are mock connectors with OpenAPI contracts, replaceable by real systems without changing the core; new business domains plug in via [`docs/viet-mien.md`](docs/viet-mien.md).
 
 ### Highlights
 | Highlight | Detail |
@@ -179,7 +179,7 @@ flowchart TB
     end
   end
 
-  subgraph CN["connectors/ · Tier 3 Extensions (OpenAPI Mocks)"]
+  subgraph CN["Tier 3 · connectors/ & Extensions (OpenAPI)"]
     CONN["Registry · Buyer · Bank"]
   end
 
@@ -199,7 +199,7 @@ flowchart TB
 <details>
 <summary>Original Farm MRV architecture illustration (v0.5)</summary>
 
-![CarbonFarm OS two-tier architecture](docs/images/kien-truc.webp)
+![CarbonFarm OS original architecture illustration (v0.5)](docs/images/kien-truc.webp)
 
 </details>
 
@@ -209,7 +209,7 @@ flowchart TB
 | Gateway | APISIX: validates Keycloak JWTs via JWKS; only `/kiem-chung/api` is public and rate-limited |
 | Tier 1 | Keycloak, OpenBao, PostgreSQL + PostGIS + PostGraphile, Versity S3 + STAC + TiTiler, Prefect, Valkey, Dolt |
 | Tier 2 | Two independent domains: `domains/carbon/` (`carbon` schema, UC0xx constraints, Python MRV engine, ledger verification service) and `domains/campus/` (`campus` schema, per-unit FORCE RLS, Prefect `campus-hoat-dong` flow) |
-| Connectors | Mock Registry, Buyer and Bank (FastAPI, OpenAPI) |
+| Tier 3 | `connectors/`: OpenAPI Registry, Buyer and Bank connectors (FastAPI); plug-in domain templates (`examples/`) |
 
 **Main processing flow — Farm MRV domain:**
 1. An officer draws a plot on the map. The web app calls GraphQL `/graphql`; PostgreSQL checks geometry, area, overlap and permissions (RLS) before writing.
@@ -420,7 +420,7 @@ Documentation site (searchable, Vietnamese): https://carbonfarm-os.github.io/car
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Contribution workflow, dev environment |
 | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Code of conduct |
 | [`docs/de-xuat.md`](docs/de-xuat.md) | Proposal: problem, MVP scope |
-| [`docs/architecture.md`](docs/architecture.md) | Two-tier architecture, diagrams |
+| [`docs/architecture.md`](docs/architecture.md) | Three-tier architecture, diagrams |
 | [`docs/adr/`](docs/adr/) | Architecture decision records (ADR 0001–0009) |
 | [`methodology/`](methodology/) | Versioned carbon estimation method |
 | [`connectors/README.md`](connectors/README.md) | Mock connectors and OpenAPI contracts (API) |
