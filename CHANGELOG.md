@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.1](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.11.0...v0.11.1) (2026-12-10)
+
+
+### Tài liệu
+
+* cập nhật đối chiếu đề thi PoF, lộ trình, kiến trúc đa miền và README app 3 thẻ ([#153](https://github.com/carbonfarm-os/carbonfarm-os/issues/153)) ([2cb4ebf](https://github.com/carbonfarm-os/carbonfarm-os/commit/2cb4ebf9bd912c3f8b08b69fcc25255282f02c0e))
+* thống nhất mô hình kiến trúc ba tầng DX-OS trong README song ngữ ([#155](https://github.com/carbonfarm-os/carbonfarm-os/issues/155)) ([361e3aa](https://github.com/carbonfarm-os/carbonfarm-os/commit/361e3aa2f6581bb08fca4bdb56c048ccf8ca8a76))
+
 ## [0.11.0](https://github.com/carbonfarm-os/carbonfarm-os/compare/v0.10.0...v0.11.0) (2026-12-07)
 
 
